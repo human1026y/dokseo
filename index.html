@@ -28,6 +28,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR
 .top{background:var(--band);color:var(--bandink);padding-bottom:0}
 h1{font:700 clamp(32px,5vw,46px)/1.05 "Gowun Batang",serif;margin:0 0 6px}
 .sub{margin:0 0 18px;color:#d9c6d3;font-size:15px}
+.fold{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px}
+.fc{flex:none;border:1px solid rgba(247,238,244,.25);background:transparent;color:#e7d5e1;border-radius:999px;min-height:36px;padding:0 14px;font:500 14px "Noto Sans KR";cursor:pointer}
+.fc.on{background:var(--acc);border-color:var(--acc);color:#2a1527;font-weight:700}
+.fc.add{border-style:dashed;color:var(--acc)}
+main.nofold .wrap>*:not(#fempty){display:none}#fempty{display:none}main.nofold #fempty{display:block;padding:24px 0;color:var(--mute)}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:0;scrollbar-width:none}
 .tab{flex:none;border:0;background:transparent;color:#e7d5e1;font:500 15px "Noto Sans KR";padding:12px 16px;border-radius:12px 12px 0 0;cursor:pointer;min-height:44px}
 .tab.on{background:var(--bg);color:var(--ink)}
@@ -143,14 +148,16 @@ textarea.io{min-height:120px;font-size:13px;font-family:ui-monospace,monospace}
 <header class="band top"><div class="wrap">
   <h1>독서 플리</h1>
   <p class="sub">주제별·기분별로 책 리스트를 여러 개 만들어 두세요.</p>
+  <nav class="fold" id="fold" aria-label="폴더"></nav>
   <nav class="tabs" id="tabs"></nav>
 </div></header>
 
-<main class="band"><div class="wrap">
+<main class="band" id="main"><div class="wrap">
+  <p id="fempty">이 폴더엔 아직 리스트가 없어요. 위의 ＋ 새 리스트로 만들거나, 다른 리스트의 「리스트 설정」에서 이 폴더로 옮길 수 있어요. 폴더 이름을 한 번 더 누르면 이름 변경·삭제를 할 수 있어요.</p>
   <div class="head">
     <h2 id="lname"></h2>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
-      <button class="btn" id="ren">이름 바꾸기</button>
+      <button class="btn" id="ren">리스트 설정</button>
       <button class="btn d" id="dellist">리스트 삭제</button>
     </div>
   </div>
@@ -223,9 +230,16 @@ function valid(x){return x&&Array.isArray(x.lists)&&x.lists.length}
 
 function cur(){return S.lists.find(l=>l.id===S.cur)||S.lists[0]}
 
+function inF(l){return !S.fcur||l.folder===S.fcur}
 function render(){
+  if(!Array.isArray(S.folders))S.folders=[];
+  if(S.fcur&&!S.folders.some(f=>f.id===S.fcur))S.fcur='';
+  const vis=S.lists.filter(inF);
+  if(vis.length&&!vis.some(l=>l.id===S.cur))S.cur=vis[0].id;
+  $('fold').innerHTML=`<button class="fc${!S.fcur?' on':''}" data-f="">전체 ${S.lists.length}</button>`+S.folders.map(f=>`<button class="fc${S.fcur===f.id?' on':''}" data-f="${esc(f.id)}">${esc(f.name)} ${S.lists.filter(l=>l.folder===f.id).length}</button>`).join('')+`<button class="fc add" id="newf">＋ 폴더</button>`;
+  $('main').classList.toggle('nofold',!vis.length);
   const L=cur();S.cur=L.id;
-  $('tabs').innerHTML=S.lists.map(l=>`<button class="tab${l.id===L.id?' on':''}" data-id="${esc(l.id)}">${esc(l.name)}<span class="n">${l.books.length}</span></button>`).join('')+`<button class="tab add" id="newl">＋ 새 리스트</button>`;
+  $('tabs').innerHTML=vis.map(l=>`<button class="tab${l.id===L.id?' on':''}" data-id="${esc(l.id)}">${esc(l.name)}<span class="n">${l.books.length}</span></button>`).join('')+`<button class="tab add" id="newl">＋ 새 리스트</button>`;
   $('lname').textContent=L.name;
   const n={todo:0,doing:0,done:0};L.books.forEach(b=>n[b.status]++);
   $('ldesc').textContent=L.books.length?`${L.books.length}권 · 완독 ${n.done} · 읽는 중 ${n.doing} · 읽을 책 ${n.todo}`+(S.sampleFlag?' · 예시 데이터예요, 자유롭게 지우세요':''):'아직 책이 없어요. 아래에서 추가하세요.';
@@ -250,10 +264,10 @@ function commit(msg){
   if(msg){last=JSON.stringify(S._prev);toast(msg)}
   delete S._prev;S.sampleFlag=false;render();lsSet();queueSave();
 }
-function snap(){S._prev=JSON.parse(JSON.stringify({cur:S.cur,lists:S.lists}))}
+function snap(){S._prev=JSON.parse(JSON.stringify({cur:S.cur,lists:S.lists,folders:S.folders||[],fcur:S.fcur||''}))}
 
 function toast(m){$('tmsg').textContent=m;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),5000)}
-$('undo').onclick=()=>{if(!last)return;const p=JSON.parse(last);S.cur=p.cur;S.lists=p.lists;last=null;$('toast').classList.remove('on');render();lsSet();queueSave()};
+$('undo').onclick=()=>{if(!last)return;const p=JSON.parse(last);S.cur=p.cur;S.lists=p.lists;S.folders=p.folders||[];S.fcur=p.fcur||'';last=null;$('toast').classList.remove('on');render();lsSet();queueSave()};
 
 function dialog(title,fields,ok,extra){
   const f=$('dform');
@@ -271,10 +285,19 @@ function dialog(title,fields,ok,extra){
 
 $('tabs').onclick=e=>{
   const t=e.target.closest('button');if(!t)return;
-  if(t.id==='newl'){dialog('새 리스트',[{k:'n',l:'리스트 이름',v:''}],{label:'만들기',fn:v=>{const n=v.n.trim();if(!n)return;snap();const id=uid();S.lists.push({id,name:n,desc:'',books:[]});S.cur=id;commit()}});return}
+  if(t.id==='newl'){dialog('새 리스트',[{k:'n',l:'리스트 이름',v:''}],{label:'만들기',fn:v=>{const n=v.n.trim();if(!n)return;snap();const id=uid();S.lists.push({id,name:n,desc:'',books:[],folder:S.fcur||''});S.cur=id;commit()}});return}
   S.cur=t.dataset.id;$('q').value='';render();if(found.length)drawRes();lsSet();queueSave();
 };
-$('ren').onclick=()=>{const L=cur();dialog('리스트 이름 바꾸기',[{k:'n',l:'이름',v:L.name}],{fn:v=>{const n=v.n.trim();if(!n)return;snap();L.name=n;commit()}})};
+$('ren').onclick=()=>{const L=cur();dialog('리스트 설정',[{k:'n',l:'이름',v:L.name}],{label:'저장',fn:v=>{const n=v.n.trim();if(!n)return;snap();L.name=n;const fs=$('d_fd');if(fs){L.folder=fs.value;if(S.fcur&&L.folder!==S.fcur)S.fcur=L.folder}commit()},
+  after:f=>{const w=document.createElement('div');w.innerHTML=`<label for="d_fd">폴더</label><select id="d_fd"><option value="">폴더 없음</option>${S.folders.map(x=>`<option value="${esc(x.id)}"${L.folder===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select>`;f.insertBefore(w,f.querySelector('.dact'))}})};
+$('fold').onclick=e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.id==='newf'){dialog('새 폴더',[{k:'n',l:'폴더 이름',v:''}],{label:'만들기',fn:v=>{const n=v.n.trim();if(!n)return;snap();const id=uid();S.folders.push({id,name:n});S.fcur=id;commit()}});return}
+  const id=t.dataset.f;
+  if(id&&id===S.fcur){const F=S.folders.find(x=>x.id===id);
+    dialog('폴더 설정',[{k:'n',l:'폴더 이름',v:F.name}],{label:'저장',fn:v=>{const n=v.n.trim();if(!n)return;snap();F.name=n;commit()},
+      after:()=>{const b=$('fdel');if(b)b.onclick=()=>{$('dlg').close();snap();S.lists.forEach(l=>{if(l.folder===id)l.folder=''});S.folders=S.folders.filter(x=>x.id!==id);S.fcur='';commit(`‘${F.name}’ 폴더 삭제됨 (리스트는 남아 있어요)`)}}},
+      '<button class="btn d" type="button" id="fdel" style="margin-right:auto">폴더 삭제</button>');return}
+  S.fcur=id;$('q').value='';render();lsSet()};
 $('dellist').onclick=()=>{if(S.lists.length<2)return;const L=cur();snap();S.lists=S.lists.filter(l=>l!==L);S.cur=S.lists[0].id;commit(`‘${L.name}’ 삭제됨`)};
 
 $('addf').onsubmit=e=>{e.preventDefault();const t=$('ft').value.trim();if(!t)return;snap();
@@ -368,8 +391,8 @@ document.addEventListener('click',e=>{
 $('books').onchange=e=>{const s=e.target.closest('[data-s]');if(!s)return;const b=cur().books.find(x=>x.id===s.dataset.s);snap();b.status=s.value;commit()};
 
 $('io').onclick=e=>{e.preventDefault();
-  dialog('백업 / 가져오기',[{k:'j',l:'아래 내용을 복사해 두면 백업, 다른 백업을 붙여넣고 가져오기를 누르면 복원돼요.',t:'area',cls:'io',v:JSON.stringify({cur:S.cur,lists:S.lists})}],
-   {label:'가져오기',fn:v=>{try{const x=JSON.parse(v.j);if(!valid(x))throw 0;snap();S.lists=x.lists;S.cur=x.cur;commit('가져오기 완료')}catch(_){toast('형식이 올바르지 않아요')}}},
+  dialog('백업 / 가져오기',[{k:'j',l:'아래 내용을 복사해 두면 백업, 다른 백업을 붙여넣고 가져오기를 누르면 복원돼요.',t:'area',cls:'io',v:JSON.stringify({cur:S.cur,lists:S.lists,folders:S.folders||[]})}],
+   {label:'가져오기',fn:v=>{try{const x=JSON.parse(v.j);if(!valid(x))throw 0;snap();S.lists=x.lists;S.cur=x.cur;S.folders=Array.isArray(x.folders)?x.folders:[];S.fcur='';commit('가져오기 완료')}catch(_){toast('형식이 올바르지 않아요')}}},
    '<button class="btn" type="button" id="cp" style="margin-right:auto">복사</button>');
   $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('d_j').value);toast('복사됨')}catch(_){$('d_j').select();toast('직접 선택해서 복사하세요')}};
 };
