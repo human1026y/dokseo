@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>독서 플리</title>
 <meta name="theme-color" content="#3a1d36">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -54,6 +57,7 @@ a.ic{display:inline-flex;align-items:center;justify-content:center;text-decorati
 .cov.img{padding:0;background:#ddd}.cov img{width:100%;height:100%;object-fit:cover;display:block}
 li.b .th{width:44px;height:62px;border-radius:3px;object-fit:cover;box-shadow:0 2px 5px rgba(0,0,0,.18)}
 .cov small{font:500 9px "Noto Sans KR";opacity:.85}
+.res li.none{display:block}
 .res .t{font-size:17px}.plus{border:0;background:transparent;font-size:28px;min-height:44px;cursor:pointer;border-radius:8px;color:var(--ink)}
 .plus:hover{background:var(--line)}.plus.ok{color:#2f8a4a;font-size:20px}
 .note{font-size:13px;color:var(--mute);margin:0 0 8px}
@@ -258,6 +262,7 @@ $('io').onclick=e=>{e.preventDefault();
 };
 
 function queueSave(){}
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js')}catch(e){}
 S=lsGet();if(!valid(S))S=sample();render();
 $('sync').textContent='이 기기에 저장됨 · 가끔 백업해 두세요';
 
