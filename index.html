@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>독서 플리</title>
+<meta name="theme-color" content="#3a1d36">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 조용한 개인 서재, 손이 자주 가는 도구
+   IDEA: 리스트 하나 = 책장 한 칸, 책 = 색 띠 책등
+   PICTURE: 현재 리스트의 책등이 꽂힌 선반 (상태별 색)
+   COLOUR and TYPE: 종이 흰 바탕 + 짙은 자두색 띠 + 사프란 포인트 / Gowun Batang + Noto Sans KR
+   LAYOUT: 띠(제목·리스트 탭) → 선반 → 추가 폼 → 책 목록 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf7,#161214);--ink:light-dark(#1d1a1c,#f1ecef);--mute:light-dark(#6c6468,#a99fa4);
+--band:light-dark(#3a1d36,#2a1527);--bandink:#f7eef4;--acc:#f2b33d;--line:light-dark(#e6e1e3,#2d2629);
+--card:light-dark(#fff,#1e191b);--wood:light-dark(#8a5a3c,#5b3a28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.top{background:var(--band);color:var(--bandink);padding-bottom:0}
+h1{font:700 clamp(32px,5vw,46px)/1.05 "Gowun Batang",serif;margin:0 0 6px}
+.sub{margin:0 0 18px;color:#d9c6d3;font-size:15px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:0;scrollbar-width:none}
+.tab{flex:none;border:0;background:transparent;color:#e7d5e1;font:500 15px "Noto Sans KR";padding:12px 16px;border-radius:12px 12px 0 0;cursor:pointer;min-height:44px}
+.tab.on{background:var(--bg);color:var(--ink)}
+.tab .n{opacity:.6;font-size:13px;margin-left:4px}
+.tab.add{color:var(--acc)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;margin-bottom:12px}
+h2{font:700 28px/1.15 "Gowun Batang",serif;margin:0}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 14px;min-height:44px;cursor:pointer;font-size:15px}
+.btn.p{background:var(--band);color:var(--bandink);border-color:transparent}
+.btn.d{color:#c2412d}
+.shelf{position:relative;background:light-dark(#f1ebe4,#221b1d);border-radius:14px;padding:22px 18px 0;margin:6px 0 22px;overflow-x:auto}
+.row{display:flex;align-items:flex-end;gap:4px;min-height:200px;padding:0 4px}
+.spine{flex:none;width:38px;border-radius:4px 4px 2px 2px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font:700 13px/1.1 "Gowun Batang",serif;color:#fff;padding:10px 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;box-shadow:inset -6px 0 0 rgba(0,0,0,.14),inset 2px 0 0 rgba(255,255,255,.18);cursor:pointer;border:0;transition:transform .2s}
+.spine:hover{transform:translateY(-8px)}
+.plank{height:14px;background:var(--wood);margin:0 -18px;border-radius:0 0 14px 14px;box-shadow:inset 0 3px 0 rgba(255,255,255,.15)}
+.empty{color:var(--mute);align-self:center;margin:auto;font-size:15px;text-align:center;writing-mode:horizontal-tb}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin:-12px 0 20px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+a.ic{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:13px;font-weight:700}
+.srch{display:flex;gap:8px;margin-bottom:6px}.srch input{flex:1}
+.res{margin:0 0 18px}
+.res li{display:grid;grid-template-columns:64px minmax(0,1fr) 44px;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.cov{width:64px;height:90px;border-radius:4px;padding:8px 6px;color:#fff;font:700 11px/1.25 "Gowun Batang",serif;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 3px 8px rgba(0,0,0,.18),inset -4px 0 0 rgba(0,0,0,.15)}
+.cov.img{padding:0;background:#ddd}.cov img{width:100%;height:100%;object-fit:cover;display:block}
+li.b .th{width:44px;height:62px;border-radius:3px;object-fit:cover;box-shadow:0 2px 5px rgba(0,0,0,.18)}
+.cov small{font:500 9px "Noto Sans KR";opacity:.85}
+.res .t{font-size:17px}.plus{border:0;background:transparent;font-size:28px;min-height:44px;cursor:pointer;border-radius:8px;color:var(--ink)}
+.plus:hover{background:var(--line)}.plus.ok{color:#2f8a4a;font-size:20px}
+.note{font-size:13px;color:var(--mute);margin:0 0 8px}
+details.man{margin-bottom:18px}details.man summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:44px;display:flex;align-items:center}
+form.add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;margin-bottom:16px}
+input,select,textarea{font-size:16px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tools input{flex:1 1 200px}.tools select{flex:0 1 150px}
+ul{list-style:none;margin:0;padding:0}
+li.b{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+li.b .c{width:44px;height:62px;border-radius:3px}
+.t{font-weight:700}.a{color:var(--mute);font-size:14px}
+.memo{font-size:14px;margin-top:4px;white-space:pre-wrap}
+.act{display:flex;gap:6px;align-items:center}
+.act select{min-height:40px;padding:6px 8px;font-size:14px;width:auto}
+.ic{border:0;background:transparent;min-width:40px;min-height:40px;border-radius:8px;cursor:pointer;color:var(--mute);font-size:18px}
+.ic:hover{background:var(--line)}
+.none{color:var(--mute);padding:20px 0}
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(440px,92vw);padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(20,10,18,.5)}
+dialog h3{margin:0 0 14px;font:700 22px "Gowun Batang",serif}
+dialog label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+.dact{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:none;align-items:center;gap:12px;font-size:15px;z-index:9}
+.toast.on{display:flex}.toast button{background:transparent;border:0;color:var(--acc);font-weight:700;min-height:40px;cursor:pointer}
+.foot{color:var(--mute);font-size:13px;padding-top:10px}
+textarea.io{min-height:120px;font-size:13px;font-family:ui-monospace,monospace}
+@media(max-width:600px){form.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form.add .tt{grid-column:1/-1}li.b{grid-template-columns:44px minmax(0,1fr)}.act{grid-column:2}.spine{width:32px}}
+@media(prefers-reduced-motion:reduce){.spine{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <h1>독서 플리</h1>
+  <p class="sub">주제별·기분별로 책 리스트를 여러 개 만들어 두세요.</p>
+  <nav class="tabs" id="tabs"></nav>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="head">
+    <h2 id="lname"></h2>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn" id="ren">이름 바꾸기</button>
+      <button class="btn d" id="dellist">리스트 삭제</button>
+    </div>
+  </div>
+  <p class="a" id="ldesc" style="margin:-6px 0 14px"></p>
+
+  <div class="shelf"><div class="row" id="shelf"></div><div class="plank"></div></div>
+  <div class="legend"><span><i style="background:#8f8a8d"></i>읽을 책</span><span><i style="background:#d08a1f"></i>읽는 중</span><span><i style="background:#3a1d36"></i>완독</span><span>책등을 누르면 편집</span></div>
+
+  <form class="srch" id="sf"><input id="sq" type="search" placeholder="제목·저자로 책 검색 (예: 이문열)" aria-label="책 검색"><button class="btn p" type="submit">검색</button></form>
+  <p class="note" id="snote">카카오 책 검색 결과예요.</p>
+  <ul class="res" id="res"></ul>
+  <details class="man"><summary>직접 입력해서 추가</summary>
+  <form class="add" id="addf">
+    <input class="tt" id="ft" placeholder="책 제목" required maxlength="120">
+    <input id="fa" placeholder="저자" maxlength="80">
+    <select id="fs"><option value="todo">읽을 책</option><option value="doing">읽는 중</option><option value="done">완독</option></select>
+    <button class="btn p" type="submit">추가</button>
+  </form>
+  <p class="a" style="margin:-8px 0 16px">제목을 입력하고 <a id="kb" href="https://www.kyobobook.co.kr/" target="_blank" rel="noopener" style="color:inherit;font-weight:700">교보문고에서 찾기 ↗</a></p>
+  </details>
+
+  <div class="tools">
+    <input id="q" type="search" placeholder="이 리스트에서 검색">
+    <select id="filt"><option value="">전체 상태</option><option value="todo">읽을 책</option><option value="doing">읽는 중</option><option value="done">완독</option></select>
+  </div>
+  <ul id="books"></ul>
+
+  <p class="foot"><span id="sync">저장 준비 중…</span> · <a href="#" id="io" style="color:inherit">백업/가져오기</a></p>
+</div></main>
+
+<dialog id="dlg"><form method="dialog" id="dform"></form></dialog>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="undo">되돌리기</button></div>
+
+<script>
+{
+const ST={todo:'읽을 책',doing:'읽는 중',done:'완독'};
+const SC={todo:['#8f8a8d','#7b7679','#a09a9d'],doing:['#d08a1f','#c27712','#dc9a33'],done:['#3a1d36','#5a2c52','#4a2444']};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kyobo=q=>'https://search.kyobobook.co.kr/search?keyword='+encodeURIComponent(q.trim());
+const uid=()=>Math.random().toString(36).slice(2,10);
+const $=id=>document.getElementById(id);
+
+const sample=()=>({cur:'l1',lists:[
+ {id:'l1',name:'겨울에 읽을 책',desc:'',books:[
+  {id:uid(),title:'존재와 시간',author:'마르틴 하이데거',status:'doing',memo:'§27까지'},
+  {id:uid(),title:'전체성과 무한',author:'에마뉘엘 레비나스',status:'todo',memo:''},
+  {id:uid(),title:'카라마조프 가의 형제들',author:'도스토옙스키',status:'done',memo:''}]},
+ {id:'l2',name:'다시 읽기',desc:'',books:[]}],sampleFlag:true});
+
+let S=null,last=null;
+const LS='dokseo-pli-v1';
+
+function lsGet(){try{const v=localStorage.getItem(LS);return v?JSON.parse(v):null}catch(e){return null}}
+function lsSet(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function valid(x){return x&&Array.isArray(x.lists)&&x.lists.length}
+
+function cur(){return S.lists.find(l=>l.id===S.cur)||S.lists[0]}
+
+function render(){
+  const L=cur();S.cur=L.id;
+  $('tabs').innerHTML=S.lists.map(l=>`<button class="tab${l.id===L.id?' on':''}" data-id="${esc(l.id)}">${esc(l.name)}<span class="n">${l.books.length}</span></button>`).join('')+`<button class="tab add" id="newl">＋ 새 리스트</button>`;
+  $('lname').textContent=L.name;
+  const n={todo:0,doing:0,done:0};L.books.forEach(b=>n[b.status]++);
+  $('ldesc').textContent=L.books.length?`${L.books.length}권 · 완독 ${n.done} · 읽는 중 ${n.doing} · 읽을 책 ${n.todo}`+(S.sampleFlag?' · 예시 데이터예요, 자유롭게 지우세요':''):'아직 책이 없어요. 아래에서 추가하세요.';
+  $('shelf').innerHTML=L.books.length?L.books.map((b,i)=>{
+    const h=130+((b.title.length*13+i*29)%60);const c=SC[b.status][i%3];
+    return b.cover?`<button class="spine" data-e="${esc(b.id)}" title="${esc(b.title)}" style="height:${h}px;width:${Math.round(h*.68)}px;padding:0;background:#ccc"><img src="${esc(b.cover)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:3px"></button>`:`<button class="spine" data-e="${esc(b.id)}" title="${esc(b.title)}" style="height:${h}px;background:${c}">${esc(b.title)}</button>`}).join('')
+    :'<p class="empty">빈 책장</p>';
+  const q=$('q').value.trim().toLowerCase(),f=$('filt').value;
+  const list=L.books.filter(b=>(!f||b.status===f)&&(!q||(b.title+' '+b.author+' '+b.memo).toLowerCase().includes(q)));
+  $('books').innerHTML=list.length?list.map(b=>`<li class="b">${b.cover?`<img class="th" src="${esc(b.cover)}" alt="" loading="lazy">`:`<span class="c" style="background:${SC[b.status][0]}"></span>`}
+    <div><div class="t">${esc(b.title)}</div>${(b.author||b.pub)?`<div class="a">${esc([b.author,b.pub,b.year].filter(Boolean).join(' · '))}</div>`:''}${b.memo?`<div class="memo">${esc(b.memo)}</div>`:''}</div>
+    <div class="act"><select data-s="${esc(b.id)}" aria-label="상태">${Object.keys(ST).map(k=>`<option value="${k}"${k===b.status?' selected':''}>${ST[k]}</option>`).join('')}</select>
+    <a class="ic" href="${kyobo(b.title+(b.author?' '+b.author:''))}" target="_blank" rel="noopener" aria-label="교보문고에서 검색" title="교보문고에서 검색">교보</a><button class="ic" data-up="${esc(b.id)}" aria-label="위로">↑</button><button class="ic" data-e="${esc(b.id)}" aria-label="편집">✎</button><button class="ic" data-x="${esc(b.id)}" aria-label="삭제">✕</button></div></li>`).join('')
+    :`<li class="none">${L.books.length?'조건에 맞는 책이 없어요.':'책을 추가하면 여기에 쌓여요.'}</li>`;
+  $('dellist').disabled=S.lists.length<2;$('dellist').style.opacity=S.lists.length<2?.4:1;
+}
+
+function commit(msg){
+  if(msg){last=JSON.stringify(S._prev);toast(msg)}
+  delete S._prev;S.sampleFlag=false;render();lsSet();queueSave();
+}
+function snap(){S._prev=JSON.parse(JSON.stringify({cur:S.cur,lists:S.lists}))}
+
+function toast(m){$('tmsg').textContent=m;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),5000)}
+$('undo').onclick=()=>{if(!last)return;const p=JSON.parse(last);S.cur=p.cur;S.lists=p.lists;last=null;$('toast').classList.remove('on');render();lsSet();queueSave()};
+
+function dialog(title,fields,ok,extra){
+  const f=$('dform');
+  f.innerHTML=`<h3>${esc(title)}</h3>`+fields.map(x=>`<label for="d_${x.k}">${esc(x.l)}</label>`+
+    (x.t==='area'?`<textarea id="d_${x.k}" ${x.cls?`class="${x.cls}"`:''}>${esc(x.v)}</textarea>`:
+     x.t==='sel'?`<select id="d_${x.k}">${Object.keys(ST).map(k=>`<option value="${k}"${k===x.v?' selected':''}>${ST[k]}</option>`).join('')}</select>`:
+     `<input id="d_${x.k}" value="${esc(x.v)}" maxlength="120">`)).join('')+
+    `<div class="dact">${extra||''}<button class="btn" value="cancel">취소</button><button class="btn p" value="ok" id="dok">${ok.label||'확인'}</button></div>`;
+  const d=$('dlg');
+  d.onclose=()=>{if(d.returnValue==='ok'){const v={};fields.forEach(x=>v[x.k]=$('d_'+x.k).value);ok.fn(v)}};
+  d.returnValue='';try{d.showModal()}catch(e){d.setAttribute('open','')}
+  const first=f.querySelector('input,textarea');if(first)first.focus();
+  if(ok.after)ok.after(f);
+}
+
+$('tabs').onclick=e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='newl'){dialog('새 리스트',[{k:'n',l:'리스트 이름',v:''}],{label:'만들기',fn:v=>{const n=v.n.trim();if(!n)return;snap();const id=uid();S.lists.push({id,name:n,desc:'',books:[]});S.cur=id;commit()}});return}
+  S.cur=t.dataset.id;$('q').value='';render();if(found.length)drawRes();lsSet();queueSave();
+};
+$('ren').onclick=()=>{const L=cur();dialog('리스트 이름 바꾸기',[{k:'n',l:'이름',v:L.name}],{fn:v=>{const n=v.n.trim();if(!n)return;snap();L.name=n;commit()}})};
+$('dellist').onclick=()=>{if(S.lists.length<2)return;const L=cur();snap();S.lists=S.lists.filter(l=>l!==L);S.cur=S.lists[0].id;commit(`‘${L.name}’ 삭제됨`)};
+
+$('addf').onsubmit=e=>{e.preventDefault();const t=$('ft').value.trim();if(!t)return;snap();
+  cur().books.push({id:uid(),title:t,author:$('fa').value.trim(),status:$('fs').value,memo:''});
+  $('ft').value='';$('fa').value='';$('ft').focus();commit()};
+$('ft').addEventListener('input',()=>{const v=$('ft').value.trim();$('kb').href=v?kyobo(v):'https://www.kyobobook.co.kr/'});
+$('q').oninput=render;
+const PAL=['#3a1d36','#1f4e5f','#7a2e2e','#2f4a2a','#4b3a78','#8a5a1c','#264653','#6b2d5c','#3d405b','#9c4221'];
+const hue=t=>{let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
+let found=[],busy=null;
+const okUrl=u=>/^https:\/\//.test(u||'')?u:'';
+function drawRes(){
+  const L=cur(),have=new Set(L.books.map(b=>b.isbn||(b.title+'|'+b.author).toLowerCase()));
+  $('res').innerHTML=found.map((b,i)=>{const added=have.has(b.isbn||(b.title+'|'+b.author).toLowerCase());
+    const cov=b.cover?`<div class="cov img"><img src="${esc(b.cover)}" alt="" loading="lazy"></div>`:`<div class="cov" style="background:${hue(b.title+b.author)}"><span>${esc(b.title)}</span><small>${esc(b.author)}</small></div>`;
+    return `<li>${cov}<div><div class="t">${esc(b.title)}</div><div class="a">${esc([b.author,b.pub].filter(Boolean).join(' | '))}${b.date?' | '+esc(b.date):''}</div></div>
+    <button class="plus${added?' ok':''}" data-add="${i}" aria-label="리스트에 추가">${added?'✓':'+'}</button></li>`}).join('');
+}
+$('sf').onsubmit=async e=>{e.preventDefault();const q=$('sq').value.trim();if(!q)return;
+  if(busy)busy.abort();busy=new AbortController();
+  $('res').innerHTML='<li class="none">찾는 중…</li>';
+  try{
+    const r=await fetch('/api/search?q='+encodeURIComponent(q),{signal:busy.signal});
+    const v=await r.json();if(!r.ok)throw new Error(v.error||'fail');
+    found=(v.books||[]).map(x=>({title:String(x.title||''),author:String(x.author||''),pub:String(x.pub||''),date:String(x.date||''),cover:okUrl(x.cover),isbn:String(x.isbn||'')})).filter(x=>x.title);
+    if(!found.length)$('res').innerHTML='<li class="none">찾은 책이 없어요.</li>';else drawRes();
+  }catch(err){if(err.name==='AbortError')return;$('res').innerHTML='<li class="none">검색에 실패했어요. 잠시 후 다시 시도해 주세요.</li>'}
+};
+$('res').onclick=e=>{const t=e.target.closest('[data-add]');if(!t||t.classList.contains('ok'))return;const b=found[+t.dataset.add];
+  snap();cur().books.push({id:uid(),title:b.title,author:b.author,pub:b.pub,year:b.date.slice(0,4),cover:b.cover,isbn:b.isbn,status:'todo',memo:''});commit(`‘${cur().name}’에 추가됨`);drawRes()};$('filt').onchange=render;
+
+function editBook(id){const L=cur(),b=L.books.find(x=>x.id===id);if(!b)return;
+  const others=S.lists.filter(l=>l!==L);
+  dialog('책 편집',[{k:'t',l:'제목',v:b.title},{k:'a',l:'저자',v:b.author},{k:'s',l:'상태',t:'sel',v:b.status},{k:'m',l:'메모',t:'area',v:b.memo}],
+   {label:'저장',fn:v=>{if(!v.t.trim())return;snap();Object.assign(b,{title:v.t.trim(),author:v.a.trim(),status:v.s,memo:v.m.trim()});
+     const mv=$('d_mv');if(mv&&mv.value){L.books=L.books.filter(x=>x!==b);S.lists.find(l=>l.id===mv.value).books.push(b);commit(`다른 리스트로 옮김`)}else commit()},
+    after:f=>{if(!others.length)return;const w=document.createElement('div');w.innerHTML=`<label for="d_mv">다른 리스트로 옮기기</label><select id="d_mv"><option value="">옮기지 않음</option>${others.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('')}</select>`;f.insertBefore(w,f.querySelector('.dact'))}});
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-e],[data-x],[data-up]');if(!t)return;const L=cur();
+  if(t.dataset.e)editBook(t.dataset.e);
+  else if(t.dataset.x){const b=L.books.find(x=>x.id===t.dataset.x);snap();L.books=L.books.filter(x=>x!==b);commit(`‘${b.title}’ 삭제됨`)}
+  else if(t.dataset.up){const i=L.books.findIndex(x=>x.id===t.dataset.up);if(i>0){snap();[L.books[i-1],L.books[i]]=[L.books[i],L.books[i-1]];commit()}}
+});
+$('books').onchange=e=>{const s=e.target.closest('[data-s]');if(!s)return;const b=cur().books.find(x=>x.id===s.dataset.s);snap();b.status=s.value;commit()};
+
+$('io').onclick=e=>{e.preventDefault();
+  dialog('백업 / 가져오기',[{k:'j',l:'아래 내용을 복사해 두면 백업, 다른 백업을 붙여넣고 가져오기를 누르면 복원돼요.',t:'area',cls:'io',v:JSON.stringify({cur:S.cur,lists:S.lists})}],
+   {label:'가져오기',fn:v=>{try{const x=JSON.parse(v.j);if(!valid(x))throw 0;snap();S.lists=x.lists;S.cur=x.cur;commit('가져오기 완료')}catch(_){toast('형식이 올바르지 않아요')}}},
+   '<button class="btn" type="button" id="cp" style="margin-right:auto">복사</button>');
+  $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('d_j').value);toast('복사됨')}catch(_){$('d_j').select();toast('직접 선택해서 복사하세요')}};
+};
+
+function queueSave(){}
+S=lsGet();if(!valid(S))S=sample();render();
+$('sync').textContent='이 기기에 저장됨 · 가끔 백업해 두세요';
+
+
+}
+</script>
+</body>
+</html>
