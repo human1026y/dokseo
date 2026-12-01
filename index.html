@@ -132,12 +132,14 @@ ul.rows{list-style:none;margin:0;padding:0;background:var(--card);border:1px sol
 .stars button{border:0;background:transparent;font-size:32px;line-height:1;width:46px;height:46px;color:var(--line);padding:0}
 .stars button.on{color:var(--acc)}
 .stars{align-items:center}
-.st5{position:relative;width:46px;height:46px;flex:none}
-.st5::before{content:"★";position:absolute;inset:0;font-size:36px;line-height:46px;text-align:center;background:linear-gradient(90deg,var(--acc) var(--f),var(--off,#ddd6d0) var(--f));-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none}
+.sw{display:flex;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;padding:4px 0;border-radius:12px}
+.st5{position:relative;width:52px;height:52px;flex:none}
+.st5::before{content:"★";position:absolute;inset:0;font-size:44px;line-height:52px;text-align:center;background:linear-gradient(90deg,var(--acc) var(--f),var(--off,#ddd6d0) var(--f));-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none}
 @media(prefers-color-scheme:dark){.st5{--off:#3a3336}}
 .st5 button{position:absolute;top:0;width:50%;height:100%;border:0;background:transparent;padding:0}
 .st5 .l{left:0}.st5 .r{right:0}
-.rnum{margin-left:10px;font-weight:700;color:var(--ink);font-size:18px}
+.rnum{margin-left:10px;font-weight:700;color:var(--ink);font-size:18px;white-space:nowrap}
+.rnum.h{font-weight:400;color:var(--mute);font-size:13px}
 .dates{display:flex;align-items:center;gap:8px}
 .dates span{color:var(--mute)}
 .in,.ta{width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;min-height:48px;padding:10px 14px;font-size:16px}
@@ -392,12 +394,18 @@ function bindBook(id){
  const f=findBook(id);if(!f)return;const b=f.b;if(!b.rv)b.rv={};
  const put=()=>{clearTimeout(svT);$('bsv').textContent='저장 중…';svT=setTimeout(()=>{b.rv.at=Date.now();S.sampleFlag=false;save();const e=$('bsv');if(e)e.textContent='자동 저장됨'},450)};
  const st=()=>{$('bst').innerHTML=Object.keys(ST).map(k=>`<button data-st="${k}" class="${b.status===k?'on':''}" style="${b.status===k?'background:'+STC[k]:''}">${ST[k]}</button>`).join('');
-  const r=b.rv.rating||0;$('bstar').innerHTML=[1,2,3,4,5].map(n=>`<span class="st5" style="--f:${r>=n?100:r>=n-.5?50:0}%"><button class="l" data-star="${n-.5}" aria-label="별 ${n-.5}개"></button><button class="r" data-star="${n}" aria-label="별 ${n}개"></button></span>`).join('')+`<span class="rnum">${r?r.toFixed(1):''}</span>`};
+  drawStars()};
+ const drawStars=()=>{const r=b.rv.rating||0;$('bstar').innerHTML=`<div class="sw" role="slider" tabindex="0" aria-label="별점" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${r}">${[1,2,3,4,5].map(n=>`<span class="st5" style="--f:${r>=n?100:r>=n-.5?50:0}%"></span>`).join('')}</div>${r?`<span class="rnum">${r.toFixed(1)}</span>`:'<span class="rnum h">누르거나 밀어서</span>'}`};
  st();
  $('bst').onclick=e=>{const t=e.target.closest('[data-st]');if(!t)return;b.status=t.dataset.st;
   if(b.status==='doing'&&!b.rv.start){b.rv.start=today();$('bs').value=b.rv.start}
   if(b.status==='done'&&!b.rv.end){b.rv.end=today();$('be').value=b.rv.end}st();put()};
- $('bstar').onclick=e=>{const t=e.target.closest('[data-star]');if(!t)return;const n=+t.dataset.star;b.rv.rating=b.rv.rating===n?0:n;st();put()};
+ const box=$('bstar');let drag=null;
+ const val=e=>{const sw=box.querySelector('.sw').getBoundingClientRect();const x=Math.min(Math.max(e.clientX-sw.left,0),sw.width-.01);return Math.max(.5,Math.ceil(x/sw.width*10)/2)};
+ box.onpointerdown=e=>{if(!e.target.closest('.sw'))return;e.preventDefault();try{box.setPointerCapture(e.pointerId)}catch(er){}drag={start:b.rv.rating||0,x:e.clientX,moved:false};b.rv.rating=val(e);drawStars()};
+ box.onpointermove=e=>{if(!drag)return;if(Math.abs(e.clientX-drag.x)>6)drag.moved=true;const v=val(e);if(v!==b.rv.rating){b.rv.rating=v;drawStars()}};
+ box.onpointerup=box.onpointercancel=e=>{if(!drag)return;if(!drag.moved&&drag.start===b.rv.rating)b.rv.rating=0;drag=null;drawStars();put()};
+ box.onkeydown=e=>{const k=e.key;if(k!=='ArrowRight'&&k!=='ArrowLeft')return;e.preventDefault();b.rv.rating=Math.min(5,Math.max(0,(b.rv.rating||0)+(k==='ArrowRight'?.5:-.5)));drawStars();box.querySelector('.sw').focus();put()};
  $('bs').onchange=e=>{b.rv.start=e.target.value;put()};$('be').onchange=e=>{b.rv.end=e.target.value;put()};
  $('bl').oninput=e=>{b.rv.line=e.target.value;put()};
  $('bb').oninput=e=>{b.rv.body=e.target.value;$('bc').textContent=e.target.value.length+'자';put()};
