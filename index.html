@@ -131,6 +131,13 @@ ul.rows{list-style:none;margin:0;padding:0;background:var(--card);border:1px sol
 .stars{display:flex}
 .stars button{border:0;background:transparent;font-size:32px;line-height:1;width:46px;height:46px;color:var(--line);padding:0}
 .stars button.on{color:var(--acc)}
+.stars{align-items:center}
+.st5{position:relative;width:46px;height:46px;flex:none}
+.st5::before{content:"★";position:absolute;inset:0;font-size:36px;line-height:46px;text-align:center;background:linear-gradient(90deg,var(--acc) var(--f),var(--off,#ddd6d0) var(--f));-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none}
+@media(prefers-color-scheme:dark){.st5{--off:#3a3336}}
+.st5 button{position:absolute;top:0;width:50%;height:100%;border:0;background:transparent;padding:0}
+.st5 .l{left:0}.st5 .r{right:0}
+.rnum{margin-left:10px;font-weight:700;color:var(--ink);font-size:18px}
 .dates{display:flex;align-items:center;gap:8px}
 .dates span{color:var(--mute)}
 .in,.ta{width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;min-height:48px;padding:10px 14px;font-size:16px}
@@ -385,7 +392,7 @@ function bindBook(id){
  const f=findBook(id);if(!f)return;const b=f.b;if(!b.rv)b.rv={};
  const put=()=>{clearTimeout(svT);$('bsv').textContent='저장 중…';svT=setTimeout(()=>{b.rv.at=Date.now();S.sampleFlag=false;save();const e=$('bsv');if(e)e.textContent='자동 저장됨'},450)};
  const st=()=>{$('bst').innerHTML=Object.keys(ST).map(k=>`<button data-st="${k}" class="${b.status===k?'on':''}" style="${b.status===k?'background:'+STC[k]:''}">${ST[k]}</button>`).join('');
-  $('bstar').innerHTML=[1,2,3,4,5].map(n=>`<button data-star="${n}" class="${(b.rv.rating||0)>=n?'on':''}" aria-label="별 ${n}개">★</button>`).join('')};
+  const r=b.rv.rating||0;$('bstar').innerHTML=[1,2,3,4,5].map(n=>`<span class="st5" style="--f:${r>=n?100:r>=n-.5?50:0}%"><button class="l" data-star="${n-.5}" aria-label="별 ${n-.5}개"></button><button class="r" data-star="${n}" aria-label="별 ${n}개"></button></span>`).join('')+`<span class="rnum">${r?r.toFixed(1):''}</span>`};
  st();
  $('bst').onclick=e=>{const t=e.target.closest('[data-st]');if(!t)return;b.status=t.dataset.st;
   if(b.status==='doing'&&!b.rv.start){b.rv.start=today();$('bs').value=b.rv.start}
@@ -427,7 +434,7 @@ function scRev(){
 function drawRevs(){
  const q=RQ.trim().toLowerCase();
  const xs=allBooks().filter(({b})=>hasRev(b)&&(!q||(b.title+' '+b.author+' '+(b.rv.line||'')+' '+(b.rv.body||'')).toLowerCase().includes(q))).sort((x,y)=>(y.b.rv.at||0)-(x.b.rv.at||0));
- $('rl').innerHTML=xs.length?xs.map(({L,b})=>`<button class="rcard" data-book="${esc(b.id)}">${cov(b)}<div style="min-width:0"><div class="t">${esc(b.title)}${b.rv.rating?`<span class="rate">${'★'.repeat(b.rv.rating)}</span>`:''}</div><div class="a">${esc([b.author,L.name,b.rv.end?b.rv.end.replace(/-/g,'.')+' 완독':''].filter(Boolean).join(' · '))}</div>${b.rv.line?`<div class="ln">“${esc(b.rv.line)}”</div>`:''}${b.rv.body?`<div class="ex">${esc(b.rv.body)}</div>`:''}</div></button>`).join('')
+ $('rl').innerHTML=xs.length?xs.map(({L,b})=>`<button class="rcard" data-book="${esc(b.id)}">${cov(b)}<div style="min-width:0"><div class="t">${esc(b.title)}${b.rv.rating?`<span class="rate">★${b.rv.rating}</span>`:''}</div><div class="a">${esc([b.author,L.name,b.rv.end?b.rv.end.replace(/-/g,'.')+' 완독':''].filter(Boolean).join(' · '))}</div>${b.rv.line?`<div class="ln">“${esc(b.rv.line)}”</div>`:''}${b.rv.body?`<div class="ex">${esc(b.rv.body)}</div>`:''}</div></button>`).join('')
   :`<div class="empty">${q?'찾는 감상문이 없어요.':'아직 쓴 감상문이 없어요.<br>책을 눌러 별점이나 한 줄 평부터 남겨 보세요.'}</div>`;
 }
 
