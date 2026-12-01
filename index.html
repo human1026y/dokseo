@@ -88,16 +88,16 @@ svg{display:block}
 .vt svg{width:20px;height:20px}
 .find{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:42px;padding:0 14px;font-size:16px;margin-bottom:6px}
 ul.rows{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-.row{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--line);min-height:62px}
+.row{display:flex;align-items:center;gap:10px;padding:5px 10px;border-bottom:1px solid var(--line);min-height:46px}
 .row:last-child{border-bottom:0}
-.row .main{flex:1;display:flex;align-items:center;gap:12px;border:0;background:transparent;padding:0;text-align:start}
-.row .cv{width:34px;height:49px;border-radius:4px;flex:none}
-.row .cv.gen{font-size:8px;padding:3px}
+.row .main{flex:1;display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:0;text-align:start}
+.row .cv{width:24px;height:34px;border-radius:3px;flex:none}
+.row .cv.gen{font-size:0;padding:0}
 .row .tx{min-width:0;flex:1}
-.row .t{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .a{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.row .a{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
 .rate{color:var(--acc);font-size:12px;margin-left:4px}
-.sp{flex:none;border:0;border-radius:999px;min-height:30px;padding:0 11px;font-size:12px;color:#fff;font-weight:500}
+.sp{flex:none;border:0;border-radius:999px;height:26px;padding:0 9px;font-size:11px;color:#fff;font-weight:500}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:14px 10px}
 .gi{border:0;background:transparent;padding:0;text-align:start}
 .gi .gw{position:relative;aspect-ratio:2/3;border-radius:6px;overflow:hidden;box-shadow:var(--shadow)}
@@ -148,8 +148,11 @@ ul.rows{list-style:none;margin:0;padding:0;background:var(--card);border:1px sol
 .sform input{flex:1}
 .tgt{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-bottom:4px}
 .tgt select{flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;padding:0 10px;font-size:14px;color:var(--ink)}
-.res .row{min-height:96px}
+.res .row{min-height:96px;padding:8px 12px}
 .res .cv{width:56px;height:80px;border-radius:5px}
+.res .cv.gen{font-size:9px;padding:4px}
+.res .t{font-size:15px}
+.res .a{font-size:12px}
 .res .t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .add{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px;display:grid;place-items:center}
 .add.ok{background:var(--brand);border-color:var(--brand);color:#fff;font-size:17px}
