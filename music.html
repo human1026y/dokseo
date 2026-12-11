@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>음악 플리</title>
+<meta name="theme-color" content="#3a1d36">
+<link rel="manifest" href="/music-manifest.json">
+<link rel="icon" href="/music-icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/music-icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f4f2;--card:#fff;--ink:#1c1a1b;--mute:#7a7275;--line:#ebe6e3;--brand:#3a1d36;--brand2:#5a2c52;--acc:#f2b33d;--soft:#f3ecf1;--shadow:0 6px 20px rgba(40,20,35,.08)}
+@media(prefers-color-scheme:dark){:root{--bg:#131012;--card:#1d191b;--ink:#f2edf0;--mute:#a49aa0;--line:#2c2629;--soft:#2a1f28;--shadow:0 6px 20px rgba(0,0,0,.35)}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom));overflow-x:clip}
+body.nonav{padding-bottom:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+.serif{font-family:"Gowun Batang",serif}
+svg{display:block}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding-top:env(safe-area-inset-top)}
+.top .in{max-width:760px;margin:0 auto;height:58px;display:flex;align-items:center;gap:4px;padding:0 8px}
+.top h1{flex:1;margin:0 6px;font:700 19px/1.2 "Noto Sans KR";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .logo{font:700 22px "Gowun Batang",serif;color:var(--brand);margin-left:10px}
+@media(prefers-color-scheme:dark){.top .logo{color:var(--acc)}}
+.ib{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:grid;place-items:center;flex:none;color:inherit}
+.ib:active{background:var(--line)}
+.ib svg{width:24px;height:24px}
+
+/* home */
+.hero{padding:10px 0 18px}
+.hero h2{font:700 30px/1.25 "Gowun Batang",serif;margin:6px 0 14px;letter-spacing:-.5px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-size:14px;color:var(--mute)}
+.stat b{color:var(--ink);margin-left:4px}
+.sech{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:22px 0 12px}
+.sech h3{margin:0;font-size:18px}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 16px;font-size:14px;font-weight:500}
+.pill.p{background:var(--brand);border-color:var(--brand);color:#fff}
+.rail{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 18px 6px;margin:0 -18px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rc{flex:none;width:104px;border:0;background:transparent;padding:0;text-align:start;scroll-snap-align:start}
+.rc .cv{width:104px;height:150px;border-radius:8px;box-shadow:var(--shadow)}
+.rc span{display:block;font-size:13px;margin-top:7px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.crumb{display:flex;gap:2px;align-items:center;overflow-x:auto;scrollbar-width:none;margin:4px 0 0;font-size:14px;color:var(--mute);white-space:nowrap}
+.crumb button{border:0;background:transparent;padding:6px 6px;border-radius:8px;color:var(--mute)}
+.crumb button:last-child{color:var(--ink);font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{position:relative;border:0;border-radius:22px;padding:16px;min-height:148px;text-align:start;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden;box-shadow:var(--shadow)}
+.tile.fold{color:#fff}
+.tile.fold svg{position:absolute;right:14px;bottom:14px;width:44px;height:44px;opacity:.9}
+.tile .tn{font-size:17px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile .tc{font-size:13px;opacity:.8;margin-top:4px}
+.tile.lst{background:var(--card);border:1px solid var(--line)}
+.tile.lst .tc{color:var(--mute);opacity:1}
+.fan{position:relative;height:66px;margin-bottom:12px}
+.fan .cv{position:absolute;bottom:0;width:44px;height:64px;border-radius:5px;box-shadow:0 3px 8px rgba(0,0,0,.18);border:2px solid var(--card)}
+.fan .cv:nth-child(1){left:0;transform:rotate(-6deg)}.fan .cv:nth-child(2){left:28px;z-index:1}.fan .cv:nth-child(3){left:56px;transform:rotate(6deg);z-index:2}
+.fan .ph{position:absolute;left:0;bottom:0;width:44px;height:64px;border-radius:5px;border:1.5px dashed var(--line)}
+.empty{color:var(--mute);text-align:center;padding:36px 16px;border:1.5px dashed var(--line);border-radius:22px;font-size:15px}
+
+/* covers */
+.cv{object-fit:cover;display:block;background:var(--line)}
+.cv.gen{color:#fff;font:700 11px/1.25 "Gowun Batang",serif;padding:7px 6px;overflow:hidden;word-break:keep-all;display:block}
+
+/* list screen */
+.lhead{padding:4px 0 6px}
+.lhead .path{font-size:13px;color:var(--mute)}
+.lhead .sum{font-size:14px;color:var(--mute);margin-top:2px}
+.cta{width:100%;border:0;background:var(--brand);color:#fff;border-radius:16px;min-height:52px;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0 14px}
+.cta svg{width:20px;height:20px}
+.bar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:36px;padding:0 13px;font-size:13px;color:var(--mute)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.vt{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;flex:none}
+.vt button{border:0;background:transparent;width:38px;height:36px;display:grid;place-items:center;color:var(--mute);border-radius:10px}
+.vt button.on{color:var(--brand);background:var(--soft)}
+@media(prefers-color-scheme:dark){.vt button.on{color:var(--acc)}}
+.vt svg{width:20px;height:20px}
+.find{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:42px;padding:0 14px;font-size:16px;margin-bottom:6px}
+ul.rows{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;padding:5px 10px;border-bottom:1px solid var(--line);min-height:46px}
+.row:last-child{border-bottom:0}
+.row .main{flex:1;display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:0;text-align:start}
+.row .cv{width:24px;height:34px;border-radius:3px;flex:none}
+.row .cv.gen{font-size:0;padding:0}
+.row .tx{min-width:0;flex:1}
+.row .t{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.row .a{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.rate{color:var(--acc);font-size:12px;margin-left:4px}
+.sp{flex:none;border:0;border-radius:999px;height:26px;padding:0 9px;font-size:11px;color:#fff;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:14px 10px}
+.gi{border:0;background:transparent;padding:0;text-align:start}
+.gi .gw{position:relative;aspect-ratio:2/3;border-radius:6px;overflow:hidden;box-shadow:var(--shadow)}
+.gi .cv{width:100%;height:100%}
+.gi .dot{position:absolute;right:5px;bottom:5px;width:11px;height:11px;border-radius:50%;border:2px solid #fff}
+.gi .rb{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.6);color:var(--acc);font-size:10px;font-weight:700;padding:1px 5px;border-radius:6px}
+.gi .gt{font-size:12px;margin-top:5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.shelf{background:var(--soft);border-radius:20px;padding:20px 14px 0;overflow-x:auto}
+.shelf .rw{display:flex;align-items:flex-end;gap:4px;min-height:190px}
+.spine{flex:none;width:34px;border:0;border-radius:4px 4px 2px 2px;color:#fff;writing-mode:vertical-rl;font:700 12px "Gowun Batang",serif;padding:8px 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;box-shadow:inset -5px 0 0 rgba(0,0,0,.15)}
+.spine.img{padding:0;writing-mode:horizontal-tb}
+.spine.img img{width:100%;height:100%;object-fit:cover;border-radius:3px;display:block}
+.plank{height:14px;background:#8a5a3c;margin:0 -14px;border-radius:0 0 20px 20px}
+
+/* book screen */
+.bk-hero{position:relative;overflow:hidden;background:#2b2530;padding:calc(env(safe-area-inset-top) + 8px) 0 54px;text-align:center}
+.bk-bg{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(28px) saturate(1.2);opacity:.75}
+.bk-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(20,12,18,.35),rgba(20,12,18,.55))}
+.bk-top{position:relative;z-index:1;display:flex;justify-content:space-between;padding:0 8px;color:#fff}
+.bk-cv{position:relative;z-index:1;width:148px;height:214px;margin:8px auto 0;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.bk-cv.gen{font-size:16px;padding:14px;text-align:start}
+.bk-sheet{position:relative;z-index:2;background:var(--bg);border-radius:28px 28px 0 0;margin-top:-28px;padding:26px 0 40px}
+.bk-sheet h2{font:700 26px/1.25 "Noto Sans KR";margin:0;letter-spacing:-.3px}
+.bk-sheet .meta{color:var(--mute);font-size:15px;margin:6px 0 4px}
+.lnk{border:0;background:transparent;padding:4px 0;color:var(--brand2);font-size:14px;font-weight:500}
+@media(prefers-color-scheme:dark){.lnk{color:var(--acc)}}
+.fl{display:block;font-size:13px;color:var(--mute);margin:20px 0 8px;font-weight:500}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg3 button{border:0;background:transparent;border-radius:10px;min-height:42px;font-size:14px;color:var(--mute)}
+.seg3 button.on{color:#fff;font-weight:700}
+.stars{display:flex}
+.stars button{border:0;background:transparent;font-size:32px;line-height:1;width:46px;height:46px;color:var(--line);padding:0}
+.stars button.on{color:var(--acc)}
+.stars{align-items:center}
+.sw{display:flex;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;padding:4px 0;border-radius:12px}
+.st5{position:relative;width:52px;height:52px;flex:none}
+.st5::before{content:"★";position:absolute;inset:0;font-size:44px;line-height:52px;text-align:center;background:linear-gradient(90deg,var(--acc) var(--f),var(--off,#ddd6d0) var(--f));-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none}
+@media(prefers-color-scheme:dark){.st5{--off:#3a3336}}
+.st5 button{position:absolute;top:0;width:50%;height:100%;border:0;background:transparent;padding:0}
+.st5 .l{left:0}.st5 .r{right:0}
+.rnum{margin-left:10px;font-weight:700;color:var(--ink);font-size:18px;white-space:nowrap}
+.rnum.h{font-weight:400;color:var(--mute);font-size:13px}
+.dates{display:flex;align-items:center;gap:8px}
+.dates span{color:var(--mute)}
+.in,.ta{width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;min-height:48px;padding:10px 14px;font-size:16px}
+.ta{min-height:42vh;line-height:1.8;font-family:"Gowun Batang",serif;font-size:17px;resize:vertical}
+.cnt{font-size:12px;color:var(--mute);text-align:right;margin-top:4px}
+.bk-act{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:22px}
+.b1,.b2{min-height:52px;border-radius:14px;font-weight:700;font-size:15px;display:grid;place-items:center;text-decoration:none}
+.b2{border:1.5px solid var(--brand);color:var(--brand);background:transparent}
+@media(prefers-color-scheme:dark){.b2{border-color:var(--acc);color:var(--acc)}}
+.b1{border:0;background:var(--brand);color:#fff}
+.saved{font-size:12px;color:var(--mute);text-align:center;margin-top:12px}
+
+/* search */
+.sform{display:flex;gap:8px;margin:6px 0 10px}
+.sform input{flex:1}
+.tgt{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-bottom:4px}
+.tgt select{flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;padding:0 10px;font-size:14px;color:var(--ink)}
+.res .row{min-height:96px;padding:8px 12px}
+.res .cv{width:56px;height:80px;border-radius:5px}
+.res .cv.gen{font-size:9px;padding:4px}
+.res .t{font-size:15px}
+.res .a{font-size:12px}
+.res .t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.add{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px;display:grid;place-items:center}
+.add.ok{background:var(--brand);border-color:var(--brand);color:#fff;font-size:17px}
+.note{font-size:12px;color:var(--mute);margin:0 0 10px}
+
+/* reviews */
+.rcard{display:flex;gap:14px;width:100%;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:14px;text-align:start;margin-bottom:10px}
+.rcard .cv{width:58px;height:84px;border-radius:5px;flex:none}
+.rcard .t{font-weight:700}
+.rcard .a{font-size:12px;color:var(--mute)}
+.rcard .ln{font-family:"Gowun Batang",serif;margin:6px 0 2px}
+.rcard .ex{font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* bottom nav */
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+.bnav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mute);min-height:52px;justify-content:center}
+.bnav button svg{width:24px;height:24px}
+.bnav button.on{color:var(--brand);font-weight:700}
+@media(prefers-color-scheme:dark){.bnav button.on{color:var(--acc)}}
+body.nonav .bnav{display:none}
+
+/* sheet */
+#sh{position:fixed;inset:0;z-index:20;background:rgba(15,8,13,.45);display:none;align-items:flex-end;justify-content:center}
+#sh.on{display:flex}
+#shp{width:100%;max-width:560px;background:var(--card);border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));max-height:86vh;overflow-y:auto;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){#shp{animation:none}}
+#shp .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 14px}
+#shp h4{margin:0 0 12px;font-size:18px}
+.mi{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;min-height:52px;font-size:16px;text-align:start;border-radius:12px;padding:0 8px}
+.mi:active{background:var(--soft)}
+.mi.d{color:#c2412d}
+.mi svg{width:22px;height:22px;color:var(--mute)}
+.mi.cur{font-weight:700;color:var(--brand)}
+.mh{display:flex;align-items:center;gap:10px;min-height:40px;font-size:13px;color:var(--mute);padding:0 8px}.mh svg{width:18px;height:18px}
+.big2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big2 button{border:0;border-radius:20px;min-height:110px;color:#fff;font-weight:700;font-size:16px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:16px}
+.big2 svg{width:30px;height:30px}
+.sha{display:flex;gap:8px;margin-top:14px}
+.sha button{flex:1}
+.io{min-height:160px;font:12px/1.4 ui-monospace,monospace}
+
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 10px 10px 18px;display:none;align-items:center;gap:10px;z-index:30;font-size:14px;max-width:92vw;box-shadow:var(--shadow)}
+.toast.on{display:flex}
+.toast span{flex:1}.toast button{border:0;background:transparent;color:var(--acc);font-weight:700;min-height:36px;white-space:nowrap;flex:none}
+body.nonav .toast{bottom:20px}
+/* ---- music overrides ---- */
+.row .cv{width:38px;height:38px;border-radius:6px}
+.row .cv.gen{font-size:0;padding:0}
+.res .row{min-height:68px}
+.res .cv{width:52px;height:52px;border-radius:6px}
+.rc .cv{width:120px;height:120px;border-radius:10px}
+.rc{width:120px}
+.gi .gw{aspect-ratio:1/1}
+.rcard .cv{width:64px;height:64px;border-radius:8px}
+.mos{display:grid;grid-template-columns:1fr 1fr;width:76px;height:76px;border-radius:10px;overflow:hidden;margin-bottom:12px;box-shadow:0 3px 10px rgba(0,0,0,.15);background:var(--line)}
+.mos .cv{width:100%;height:100%;border-radius:0}
+.mos.one{grid-template-columns:1fr}
+.mos .cv.gen{font-size:0;padding:0}
+.pl{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--soft);color:var(--brand);display:grid;place-items:center}
+@media(prefers-color-scheme:dark){.pl{color:var(--acc)}}
+.pl svg{width:18px;height:18px}
+.pl.on{background:var(--brand);color:#fff}
+.pl:disabled{opacity:.3}
+.heart{color:#e0486b;font-size:12px;margin-left:4px}
+.ctas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 14px}
+.ctas .cta{margin:0;font-size:15px}
+.cta.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.sg-cv{position:relative;z-index:1;width:220px;height:220px;margin:8px auto 0;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.sg-cv.gen{font-size:20px;padding:18px;text-align:start}
+.ctrl{display:flex;align-items:center;gap:14px;margin:18px 0 4px}
+.bigp{width:60px;height:60px;border-radius:50%;border:0;background:var(--brand);color:#fff;display:grid;place-items:center;flex:none;box-shadow:var(--shadow)}
+.bigp svg{width:26px;height:26px}
+.bigp:disabled{opacity:.35}
+.prog{flex:1}
+.prog .bar2{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.prog .bar2 i{display:block;height:100%;width:0;background:var(--acc)}
+.prog .tm{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
+.like{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:24px;flex:none;color:var(--mute);display:grid;place-items:center}
+.like.on{color:#e0486b;border-color:#f3c3cf;background:#fdeef2}
+@media(prefers-color-scheme:dark){.like.on{background:#3a1d25;border-color:#5a2a36}}
+.bk-act3{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.bk-act3 .b1{grid-column:1/-1}
+#mp{position:fixed;left:8px;right:8px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:7;background:var(--ink);color:var(--bg);border-radius:16px;display:none;align-items:center;gap:8px;padding:8px 6px 12px 8px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:744px;margin:0 auto}
+#mp.on{display:flex}
+#mp .cv{width:42px;height:42px;border-radius:8px;flex:none}
+#mp .mt{flex:1;min-width:0;border:0;background:transparent;color:inherit;text-align:start;padding:0}
+#mp .mt b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mp .mt span{display:block;font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mp .ib{color:inherit}
+#mp .mpb{position:absolute;left:14px;right:14px;bottom:5px;height:3px;border-radius:2px;background:rgba(127,127,127,.3);overflow:hidden}
+#mp .mpb i{display:block;height:100%;width:0;background:var(--acc)}
+body.hasmp{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+body.nonav #mp{display:none}
+body.hasmp .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="mp"><span id="mpart"></span><button class="mt"><b id="mpti"></b><span id="mpar"></span></button><button class="ib" id="mpp" aria-label="재생"></button><button class="ib" id="mpn" aria-label="다음 곡"><svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24"><path d="M6 6.5v11a1 1 0 0 0 1.55.83L15 13.2V17a1 1 0 0 0 2 0V7a1 1 0 0 0-2 0v3.8L7.55 5.67A1 1 0 0 0 6 6.5z"/></svg></button><div class="mpb"><i id="mpbar"></i></div></div>
+<nav class="bnav" id="bnav"></nav>
+<div id="sh"><div id="shp"></div></div>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="undo">되돌리기</button></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const PAL=['#3a1d36','#1f4e5f','#7a2e2e','#2f4a2a','#4b3a78','#8a5a1c','#264653','#6b2d5c','#3d405b','#9c4221'];
+const hue=t=>{let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
+const okUrl=u=>/^https:\/\//.test(u||'')?u:'';
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const mmss=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const sv=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const I={
+ back:sv('<path d="M15 5l-7 7 7 7"/>'),
+ more:sv('<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>'),
+ search:sv('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>'),
+ home:sv('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'),
+ pen:sv('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+ folder:sv('<path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/>'),
+ list:sv('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="2.6"/>'),
+ grid:sv('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),
+ move:sv('<path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M10 13.5h6M13.5 11l2.5 2.5-2.5 2.5"/>'),
+ edit:sv('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/>'),
+ trash:sv('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
+ up:sv('<path d="M12 19V5M6 11l6-6 6 6"/>'),
+ save:sv('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>'),
+ play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+ pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>',
+ next:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6.5v11a1 1 0 0 0 1.55.83L15 13.2V17a1 1 0 0 0 2 0V7a1 1 0 0 0-2 0v3.8L7.55 5.67A1 1 0 0 0 6 6.5z"/></svg>'
+};
+
+/* ---------- data ---------- */
+const LS='eumak-pli-v1';
+let S;
+function load(){let x=null;try{x=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
+ if(!x||!Array.isArray(x.lists))x={folders:[],lists:[{id:uid(),name:'요즘 듣는 노래',folder:'',songs:[]}]};
+ if(!Array.isArray(x.folders))x.folders=[];
+ x.folders.forEach(f=>{if(typeof f.parent!=='string')f.parent=''});
+ x.lists.forEach(l=>{if(typeof l.folder!=='string')l.folder='';if(!Array.isArray(l.songs))l.songs=[]});
+ return x}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+S=load();
+let VIEW='list';try{VIEW=localStorage.getItem('eumak-view')||'list';if(!['list','grid'].includes(VIEW))VIEW='list'}catch(e){}
+
+const foldersIn=f=>S.folders.filter(x=>x.parent===f);
+const listsIn=f=>S.lists.filter(l=>l.folder===f);
+const folderBy=id=>S.folders.find(x=>x.id===id);
+function pathOf(f){const p=[];let x=folderBy(f),g=0;while(x&&g++<50){p.unshift(x);x=folderBy(x.parent)}return p}
+function descOf(f){const s=new Set([f]);let ch=true;while(ch){ch=false;for(const x of S.folders)if(s.has(x.parent)&&!s.has(x.id)){s.add(x.id);ch=true}}return s}
+function tree(ex){const out=[];const walk=(p,d)=>foldersIn(p).forEach(x=>{if(ex&&ex.has(x.id))return;out.push({x,d});walk(x.id,d+1)});walk('',0);return out}
+const listPath=L=>pathOf(L.folder).map(x=>x.name).concat(L.name).join(' › ');
+const allSongs=()=>S.lists.flatMap(L=>L.songs.map(s=>({L,s})));
+function findSong(id){for(const L of S.lists){const s=L.songs.find(x=>x.id===id);if(s)return{L,s}}return null}
+const hasRev=s=>!!(s.rv&&(s.rv.line||s.rv.body||s.rv.rating));
+const cov=(s,cls)=>s.art?`<img class="cv ${cls||''}" src="${esc(s.art)}" alt="" loading="lazy">`:`<div class="cv gen ${cls||''}" style="background:${hue(s.title+s.artist)}">${esc(s.title)}</div>`;
+const key=s=>s.tid||(s.title+'|'+s.artist);
+const ytUrl=s=>'https://www.youtube.com/results?search_query='+encodeURIComponent(s.title+' '+s.artist);
+
+/* ---------- undo / toast ---------- */
+let undoSnap=null;
+function snap(){undoSnap=JSON.stringify(S)}
+function toast(m,canUndo){$('tmsg').textContent=m;$('undo').style.display=canUndo?'':'none';$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),4500)}
+$('undo').onclick=()=>{if(!undoSnap)return;S=JSON.parse(undoSnap);undoSnap=null;save();$('toast').classList.remove('on');draw()};
+function done(msg,canUndo){save();draw();if(msg)toast(msg,canUndo)}
+
+/* ---------- sheet ---------- */
+function sheet(html,bind){$('shp').innerHTML='<div class="grab"></div>'+html;$('sh').classList.add('on');if(bind)bind($('shp'));syncTrap()}
+function closeSheet(){$('sh').classList.remove('on')}
+$('sh').addEventListener('click',e=>{if(e.target.id==='sh')closeSheet()});
+function menu(title,items){
+ sheet(`${title?`<h4>${esc(title)}</h4>`:''}`+items.map((it,i)=>it.hd?`<div class="mh" style="padding-left:${8+(it.pad||0)*18}px">${it.ic||''}${esc(it.label)}</div>`:`<button class="mi${it.d?' d':''}${it.cur?' cur':''}" data-m="${i}" style="${it.pad?'padding-left:'+(8+it.pad*18)+'px':''}">${it.ic||''}<span>${esc(it.label)}</span></button>`).join(''),
+  p=>p.onclick=e=>{const t=e.target.closest('[data-m]');if(!t)return;closeSheet();items[+t.dataset.m].fn()});
+}
+function ask(title,val,fn,ph){
+ sheet(`<h4>${esc(title)}</h4><form id="af"><input class="in" id="av" maxlength="80" placeholder="${esc(ph||'')}" value="${esc(val||'')}"><div class="sha"><button type="button" class="pill" id="ac">취소</button><button class="pill p">확인</button></div></form>`,
+  p=>{const i=$('av');setTimeout(()=>i.focus(),60);$('ac').onclick=closeSheet;$('af').onsubmit=e=>{e.preventDefault();const v=i.value.trim();if(!v)return;closeSheet();fn(v)}});
+}
+function pickFolder(title,ex,cur,fn){
+ menu(title,[{label:'보관함 (맨 위)',ic:I.home,cur:cur==='',fn:()=>fn('')}].concat(tree(ex).map(({x,d})=>({label:x.name,ic:I.folder,pad:d+1,cur:cur===x.id,fn:()=>fn(x.id)}))));
+}
+function pickList(title,cur,fn){
+ const items=[];
+ const walk=(p,d)=>{listsIn(p).forEach(L=>items.push({label:L.name,ic:I.list,pad:d,cur:L.id===cur,fn:()=>fn(L)}));foldersIn(p).forEach(f=>{items.push({label:f.name,ic:I.folder,pad:d,hd:1});walk(f.id,d+1)})};
+ walk('',0);menu(title,items.length?items:[{label:'플레이리스트가 없어요',fn:()=>{}}]);
+}
+
+/* ---------- navigation ---------- */
+let stack=[{t:'home',f:''}],trapped=false,ignorePop=false;
+const topS=()=>stack[stack.length-1];
+function syncTrap(){const need=stack.length>1||$('sh').classList.contains('on');
+ if(need&&!trapped){try{history.pushState({trap:1},'');trapped=true}catch(e){}}
+ else if(!need&&trapped){trapped=false;ignorePop=true;try{history.back()}catch(e){ignorePop=false}}}
+addEventListener('popstate',()=>{if(ignorePop){ignorePop=false;return}trapped=false;
+ if($('sh').classList.contains('on')){closeSheet();syncTrap();return}
+ if(stack.length>1){stack.pop();draw()}else syncTrap()});
+function go(sc){stack.push(sc);draw();window.scrollTo(0,0)}
+function back(){if(stack.length>1){stack.pop();draw()}}
+function setTab(t){stack=[t==='home'?{t:'home',f:''}:{t}];draw();window.scrollTo(0,0)}
+function bar(title,{bk,acts,logo}={}){
+ return `<header class="top"><div class="in">${bk?`<button class="ib" data-a="back" aria-label="뒤로">${I.back}</button>`:''}${logo?`<span class="logo">음악 플리</span><span style="flex:1"></span>`:`<h1>${title}</h1>`}${acts||''}</div></header>`;
+}
+
+/* ---------- player ---------- */
+const AU=new Audio();AU.preload='none';
+let NOW=null; // {q:[song objects], i}
+const cur=()=>NOW&&NOW.q[NOW.i];
+const isPlaying=s=>{const c=cur();return !!(c&&s&&key(c)===key(s)&&!AU.paused)};
+function playQ(q,i){
+ q=q.filter(s=>s.preview);if(!q.length){toast('미리듣기가 없는 곡이에요');return}
+ if(i<0||i>=q.length)i=0;NOW={q,i};AU.src=q[i].preview;AU.play().catch(()=>toast('재생할 수 없어요'));syncPlayer();
+}
+function toggle(s,q){
+ if(!s.preview){toast('미리듣기가 없는 곡이에요');return}
+ const c=cur();if(c&&key(c)===key(s)){AU.paused?AU.play().catch(()=>{}):AU.pause();return}
+ const qq=(q||[s]).filter(x=>x.preview);playQ(qq,Math.max(0,qq.findIndex(x=>key(x)===key(s))));
+}
+function nextTrack(){if(!NOW)return;if(NOW.i<NOW.q.length-1){NOW.i++;AU.src=NOW.q[NOW.i].preview;AU.play().catch(()=>{});syncPlayer()}else{AU.pause();AU.currentTime=0}}
+AU.addEventListener('ended',nextTrack);
+['play','pause'].forEach(ev=>AU.addEventListener(ev,syncPlayer));
+AU.addEventListener('timeupdate',()=>{const d=AU.duration||30,p=Math.min(100,AU.currentTime/d*100);
+ const a=$('mpbar');if(a)a.style.width=p+'%';const b=$('sgbar');const c=cur();
+ if(b&&c&&topS().t==='song'&&$('sgbar').dataset.k===key(c)){b.style.width=p+'%';$('sgt').textContent=mmss(AU.currentTime);$('sgd').textContent=mmss(d)}});
+function syncPlayer(){
+ const c=cur();$('mp').classList.toggle('on',!!c);document.body.classList.toggle('hasmp',!!c&&topS().t!=='song');
+ if(c){$('mpart').innerHTML=cov(c);$('mpti').textContent=c.title;$('mpar').textContent=c.artist;$('mpp').innerHTML=AU.paused?I.play:I.pause;$('mpp').setAttribute('aria-label',AU.paused?'재생':'일시정지')}
+ document.querySelectorAll('[data-pk]').forEach(b=>{const on=!!(c&&b.dataset.pk===key(c)&&!AU.paused);b.classList.toggle('on',on);b.innerHTML=on?I.pause:I.play});
+ const bp=$('sgp');if(bp){const on=c&&bp.dataset.pk===key(c)&&!AU.paused;bp.innerHTML=on?I.pause:I.play}
+}
+$('mpp').onclick=()=>{if(!cur())return;AU.paused?AU.play().catch(()=>{}):AU.pause()};
+$('mpn').onclick=nextTrack;
+$('mpti').parentElement.onclick=()=>{const c=cur();if(!c)return;const f=c.id&&findSong(c.id);if(f)go({t:'song',id:c.id})};
+
+/* ---------- screens ---------- */
+function scHome(f){
+ if(f&&!folderBy(f)){stack=[{t:'home',f:''}];f=''}
+ const fd=folderBy(f);
+ const all=allSongs();
+ let h=f?bar(esc(fd.name),{bk:1,acts:`<button class="ib" data-a="fmenu" aria-label="폴더 메뉴">${I.more}</button>`})
+        :bar('',{logo:1,acts:`<button class="ib" data-tab="search" aria-label="검색">${I.search}</button><button class="ib" data-a="appmenu" aria-label="메뉴">${I.more}</button>`});
+ h+='<main class="wrap">';
+ if(!f){
+  h+=`<section class="hero"><h2>오늘은 어떤 노래를<br>들어 볼까요?</h2><div class="stats"><span class="stat">담은 곡<b>${all.length}</b></span><span class="stat">좋아요<b>${all.filter(x=>x.s.like).length}</b></span><span class="stat">감상<b>${all.filter(x=>hasRev(x.s)).length}</b></span></div></section>`;
+  const rec=all.slice().sort((a,b)=>(b.s.added||0)-(a.s.added||0)).slice(0,12);
+  if(rec.length)h+=`<div class="sech"><h3>최근 담은 곡</h3></div><div class="rail">${rec.map(({s})=>`<button class="rc" data-song="${esc(s.id)}">${cov(s)}<span>${esc(s.title)}</span></button>`).join('')}</div>`;
+ }else{
+  h+=`<nav class="crumb"><button data-folder="">보관함</button>${pathOf(f).map(x=>`<span>›</span><button data-folder="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</nav>`;
+ }
+ const fs=foldersIn(f),ls=listsIn(f);
+ h+=`<div class="sech"><h3>${f?'':'내 보관함'}</h3><button class="pill p" data-a="new">＋ 새로 만들기</button></div>`;
+ if(!fs.length&&!ls.length)h+=`<div class="empty">${f?'빈 폴더예요.':'아직 아무것도 없어요.'}<br>＋ 새로 만들기로 폴더나 플레이리스트를 만들어 보세요.</div>`;
+ else h+=`<div class="tiles">${fs.map(x=>{const d=descOf(x.id),nl=S.lists.filter(l=>d.has(l.folder)).length,nf=d.size-1;
+   return `<button class="tile fold" data-folder="${esc(x.id)}" style="background:${hue(x.id+x.name)}"><span class="tn">${esc(x.name)}</span><span class="tc">${nf?`폴더 ${nf} · `:''}플레이리스트 ${nl}</span>${I.folder}</button>`}).join('')}
+  ${ls.map(L=>{const c=L.songs.filter(s=>s.art).slice(0,4);const lk=L.songs.filter(s=>s.like).length;
+   const mos=c.length>=4?`<div class="mos">${c.map(s=>cov(s)).join('')}</div>`:c.length?`<div class="mos one">${cov(c[0])}</div>`:`<div class="mos one"><div class="cv gen" style="background:${hue(L.id)}"></div></div>`;
+   return `<button class="tile lst" data-list="${esc(L.id)}">${mos}<span class="tn">${esc(L.name)}</span><span class="tc">${L.songs.length}곡${lk?` · ♥ ${lk}`:''}</span></button>`}).join('')}</div>`;
+ return h+'</main>';
+}
+
+let FILT='',FIND='';
+function scList(id){
+ const L=S.lists.find(x=>x.id===id);if(!L)return null;
+ const lk=L.songs.filter(s=>s.like).length,rv=L.songs.filter(hasRev).length,ms=L.songs.reduce((a,s)=>a+(s.ms||0),0);
+ let h=bar(esc(L.name),{bk:1,acts:`<button class="ib" data-a="lmenu" aria-label="플레이리스트 메뉴">${I.more}</button>`});
+ h+=`<main class="wrap"><div class="lhead"><div class="path">${esc(['보관함'].concat(pathOf(L.folder).map(x=>x.name)).join(' › '))}</div><div class="sum">${L.songs.length}곡${ms?` · ${Math.round(ms/60000)}분`:''} · 좋아요 ${lk}</div></div>
+ <div class="ctas"><button class="cta" data-a="playall"${L.songs.some(s=>s.preview)?'':' disabled'}>${I.play}전체 미리듣기</button><button class="cta ghost" data-a="addsong">${I.search}곡 담기</button></div>
+ <div class="bar"><div class="chips">${[['','전체',L.songs.length],['like','좋아요',lk],['rev','감상',rv]].map(([k,l,c])=>`<button class="chip${FILT===k?' on':''}" data-fl="${k}">${l} ${c}</button>`).join('')}</div>
+ <div class="vt">${[['list',I.list,'목록'],['grid',I.grid,'앨범아트']].map(([v,ic,l])=>`<button class="${VIEW===v?'on':''}" data-v="${v}" aria-label="${l} 보기">${ic}</button>`).join('')}</div></div>
+ ${L.songs.length>8?`<input class="find" id="find" type="search" placeholder="이 플레이리스트에서 찾기" value="${esc(FIND)}">`:''}
+ <div id="bk"></div></main>`;
+ return h;
+}
+function listView(L){const q=FIND.trim().toLowerCase();
+ return L.songs.filter(s=>(!FILT||(FILT==='like'?s.like:hasRev(s)))&&(!q||(s.title+' '+s.artist+' '+s.album).toLowerCase().includes(q)))}
+function drawSongs(){
+ const st=topS();if(st.t!=='list')return;const L=S.lists.find(x=>x.id===st.id);if(!L)return;
+ const ss=listView(L);let h;
+ if(!ss.length)h=`<div class="empty">${L.songs.length?'조건에 맞는 곡이 없어요.':'아직 곡이 없어요.<br>곡 담기로 노래를 검색해서 넣어 보세요.'}</div>`;
+ else if(VIEW==='grid')h=`<div class="grid">${ss.map(s=>`<button class="gi" data-song="${esc(s.id)}"><div class="gw">${cov(s)}${s.like?'<span class="dot" style="background:#e0486b"></span>':''}${s.rv&&s.rv.rating?`<span class="rb">★${s.rv.rating}</span>`:''}</div><div class="gt">${esc(s.title)}</div></button>`).join('')}</div>`;
+ else h=`<ul class="rows">${ss.map(s=>`<li class="row"><button class="main" data-song="${esc(s.id)}">${cov(s)}<div class="tx"><div class="t">${esc(s.title)}${s.like?'<span class="heart">♥</span>':''}${s.rv&&s.rv.rating?`<span class="rate">★${s.rv.rating}</span>`:''}${s.rv&&s.rv.body?'<span class="rate">✍</span>':''}</div><div class="a">${esc([s.artist,s.album].filter(Boolean).join(' · '))}</div></div></button><button class="pl" data-play="${esc(s.id)}" data-pk="${esc(key(s))}" aria-label="미리듣기"${s.preview?'':' disabled'}>${I.play}</button></li>`).join('')}</ul>`;
+ $('bk').innerHTML=h;syncPlayer();
+}
+
+let svT=null;
+function scSong(id){
+ const f=findSong(id);if(!f)return null;const {L,s}=f;const v=s.rv||{};
+ return `<div class="bk-hero">${s.art?`<img class="bk-bg" src="${esc(s.art)}" alt="">`:`<div class="bk-bg" style="background:${hue(s.title+s.artist)}"></div>`}
+ <div class="bk-top"><button class="ib" data-a="back" aria-label="뒤로">${I.back}</button><button class="ib" data-a="smenu" aria-label="곡 메뉴">${I.more}</button></div>${cov(s,'sg-cv')}</div>
+ <section class="bk-sheet"><div class="wrap">
+  <h2>${esc(s.title)}</h2><p class="meta">${esc(s.artist)}</p><p class="meta" style="font-size:13px;margin-top:0">${esc([s.album,s.year,s.genre].filter(Boolean).join(' · '))||'&nbsp;'}</p>
+  <button class="lnk" data-list="${esc(L.id)}">${esc(listPath(L))} ›</button>
+  <div class="ctrl"><button class="bigp" id="sgp" data-pk="${esc(key(s))}" aria-label="미리듣기"${s.preview?'':' disabled'}>${I.play}</button>
+   <div class="prog"><div class="bar2"><i id="sgbar" data-k="${esc(key(s))}"></i></div><div class="tm"><span id="sgt">0:00</span><span id="sgd">${s.preview?'0:30':'미리듣기 없음'}</span></div></div>
+   <button class="like${s.like?' on':''}" id="sglk" aria-label="좋아요">${s.like?'♥':'♡'}</button></div>
+  <span class="fl">별점</span><div class="stars" id="bstar"></div>
+  <label class="fl" for="bs">처음 들은 날</label><input class="in" type="date" id="bs" value="${esc(v.first||'')}">
+  <label class="fl" for="bl">한 줄 평</label><input class="in" id="bl" maxlength="140" placeholder="이 노래를 한 문장으로" value="${esc(v.line||'')}">
+  <label class="fl" for="bb">감상</label><textarea class="ta" id="bb" placeholder="떠오르는 장면, 꽂힌 가사 한 구절, 들을 때의 기분">${esc(v.body||'')}</textarea>
+  <div class="cnt" id="bc">${(v.body||'').length}자</div>
+  <div class="bk-act3">${s.url?`<a class="b2" href="${esc(okUrl(s.url))}" target="_blank" rel="noopener">Apple Music</a>`:''}<a class="b2" href="${ytUrl(s)}" target="_blank" rel="noopener"${s.url?'':' style="grid-column:1/-1"'}>YouTube에서 찾기</a><button class="b1" data-a="smove">다른 플레이리스트로 옮기기</button></div>
+  <p class="saved" id="bsv">${v.at?'자동 저장됨':'쓰는 대로 자동 저장돼요'}</p>
+ </div></section>`;
+}
+function bindSong(id){
+ const f=findSong(id);if(!f)return;const s=f.s,L=f.L;if(!s.rv)s.rv={};
+ const put=()=>{clearTimeout(svT);$('bsv').textContent='저장 중…';svT=setTimeout(()=>{s.rv.at=Date.now();save();const e=$('bsv');if(e)e.textContent='자동 저장됨'},450)};
+ const drawStars=()=>{const r=s.rv.rating||0;$('bstar').innerHTML=`<div class="sw" role="slider" tabindex="0" aria-label="별점" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${r}">${[1,2,3,4,5].map(n=>`<span class="st5" style="--f:${r>=n?100:r>=n-.5?50:0}%"></span>`).join('')}</div>${r?`<span class="rnum">${r.toFixed(1)}</span>`:'<span class="rnum h">누르거나 밀어서</span>'}`};
+ drawStars();
+ const box=$('bstar');let drag=null;
+ const val=e=>{const sw=box.querySelector('.sw').getBoundingClientRect();const x=Math.min(Math.max(e.clientX-sw.left,0),sw.width-.01);return Math.max(.5,Math.ceil(x/sw.width*10)/2)};
+ box.onpointerdown=e=>{if(!e.target.closest('.sw'))return;e.preventDefault();try{box.setPointerCapture(e.pointerId)}catch(er){}drag={start:s.rv.rating||0,x:e.clientX,moved:false};s.rv.rating=val(e);drawStars()};
+ box.onpointermove=e=>{if(!drag)return;if(Math.abs(e.clientX-drag.x)>6)drag.moved=true;const v=val(e);if(v!==s.rv.rating){s.rv.rating=v;drawStars()}};
+ box.onpointerup=box.onpointercancel=e=>{if(!drag)return;if(!drag.moved&&drag.start===s.rv.rating)s.rv.rating=0;drag=null;drawStars();put()};
+ box.onkeydown=e=>{const k=e.key;if(k!=='ArrowRight'&&k!=='ArrowLeft')return;e.preventDefault();s.rv.rating=Math.min(5,Math.max(0,(s.rv.rating||0)+(k==='ArrowRight'?.5:-.5)));drawStars();box.querySelector('.sw').focus();put()};
+ $('sglk').onclick=()=>{s.like=!s.like;$('sglk').classList.toggle('on',s.like);$('sglk').textContent=s.like?'♥':'♡';save()};
+ $('sgp').onclick=()=>toggle(s,L.songs);
+ $('bs').onchange=e=>{s.rv.first=e.target.value;put()};
+ $('bl').oninput=e=>{s.rv.line=e.target.value;put()};
+ $('bb').oninput=e=>{s.rv.body=e.target.value;$('bc').textContent=e.target.value.length+'자';put()};
+}
+
+let SQ='',FOUND=[],LAST_T='',busy=null;
+function scSearch(st){
+ const tg=S.lists.find(l=>l.id===(st.list||LAST_T))||S.lists[0];if(tg)LAST_T=tg.id;
+ let h=bar('노래 검색',{bk:stack.length>1});
+ h+=`<main class="wrap"><form class="sform" id="sf"><input class="in" id="sq" type="search" placeholder="노래·가수·앨범으로 검색" value="${esc(SQ)}" enterkeyhint="search"><button class="pill p" style="min-height:48px">검색</button></form>`;
+ h+=tg?`<div class="tgt">담을 곳 <select id="tg">${S.lists.map(L=>`<option value="${esc(L.id)}"${L.id===tg.id?' selected':''}>${esc(listPath(L))}</option>`).join('')}</select></div><p class="note">▶는 30초 미리듣기, ＋는 담기예요.</p>`
+    :`<div class="empty" style="margin-bottom:12px">곡을 담을 플레이리스트가 아직 없어요.<br><button class="pill p" data-a="newlist" style="margin-top:10px">플레이리스트 만들기</button></div>`;
+ return h+'<div id="res"></div></main>';
+}
+function drawRes(msg){
+ const r=$('res');if(!r)return;if(msg){r.innerHTML=`<div class="empty">${esc(msg)}</div>`;return}
+ if(!FOUND.length){r.innerHTML='';return}
+ const L=S.lists.find(l=>l.id===LAST_T);const have=new Set(L?L.songs.map(key):[]);
+ r.innerHTML=`<ul class="rows res">${FOUND.map((s,i)=>{const ok=have.has(key(s));
+  return `<li class="row"><div class="main">${cov(s)}<div class="tx"><div class="t">${esc(s.title)}</div><div class="a">${esc([s.artist,s.album,s.year].filter(Boolean).join(' · '))}</div></div></div><button class="pl" data-pv="${i}" data-pk="${esc(key(s))}" aria-label="미리듣기"${s.preview?'':' disabled'}>${I.play}</button>${L?`<button class="add${ok?' ok':''}" data-add="${i}" aria-label="담기">${ok?'✓':'＋'}</button>`:''}</li>`}).join('')}</ul>`;
+ syncPlayer();
+}
+async function doSearch(){
+ const q=SQ.trim();if(!q)return;if(busy)busy.abort();busy=new AbortController();drawRes('찾는 중…');
+ try{const r=await fetch('/api/music?q='+encodeURIComponent(q),{signal:busy.signal});const v=await r.json();if(!r.ok)throw new Error('x');
+  FOUND=(v.songs||[]).map(x=>({tid:String(x.tid||''),title:String(x.title||''),artist:String(x.artist||''),album:String(x.album||''),year:String(x.year||''),genre:String(x.genre||''),art:okUrl(x.art),preview:okUrl(x.preview),url:okUrl(x.url),ms:+x.ms||0})).filter(x=>x.title);
+  FOUND.length?drawRes():drawRes('찾은 노래가 없어요.')}
+ catch(e){if(e.name!=='AbortError')drawRes('검색에 실패했어요. 잠시 후 다시 시도해 주세요.')}
+}
+
+let RQ='';
+function scRev(){return bar('감상')+`<main class="wrap"><input class="find" id="rq" type="search" placeholder="감상·제목·가수로 찾기" value="${esc(RQ)}" style="margin-top:4px"><div id="rl" style="margin-top:8px"></div></main>`}
+function drawRevs(){
+ const q=RQ.trim().toLowerCase();
+ const xs=allSongs().filter(({s})=>hasRev(s)&&(!q||(s.title+' '+s.artist+' '+(s.rv.line||'')+' '+(s.rv.body||'')).toLowerCase().includes(q))).sort((x,y)=>(y.s.rv.at||0)-(x.s.rv.at||0));
+ $('rl').innerHTML=xs.length?xs.map(({L,s})=>`<button class="rcard" data-song="${esc(s.id)}">${cov(s)}<div style="min-width:0"><div class="t">${esc(s.title)}${s.rv.rating?`<span class="rate">★${s.rv.rating}</span>`:''}${s.like?'<span class="heart">♥</span>':''}</div><div class="a">${esc([s.artist,L.name].filter(Boolean).join(' · '))}</div>${s.rv.line?`<div class="ln">“${esc(s.rv.line)}”</div>`:''}${s.rv.body?`<div class="ex">${esc(s.rv.body)}</div>`:''}</div></button>`).join('')
+  :`<div class="empty">${q?'찾는 감상이 없어요.':'아직 남긴 감상이 없어요.<br>곡을 눌러 별점이나 한 줄 평부터 남겨 보세요.'}</div>`;
+}
+
+/* ---------- draw ---------- */
+function draw(){
+ const st=topS();let h=null;
+ if(st.t==='home')h=scHome(st.f);
+ else if(st.t==='list')h=scList(st.id);
+ else if(st.t==='song')h=scSong(st.id);
+ else if(st.t==='search')h=scSearch(st);
+ else if(st.t==='rev')h=scRev();
+ if(h===null){stack.pop();if(!stack.length)stack=[{t:'home',f:''}];return draw()}
+ $('app').innerHTML=h;
+ document.body.classList.toggle('nonav',st.t==='song');
+ const tab=st.t==='search'||st.t==='rev'?st.t:stack[0].t;
+ $('bnav').innerHTML=[['home',I.home,'보관함'],['search',I.search,'검색'],['rev',I.pen,'감상']].map(([t,ic,l])=>`<button class="${tab===t?'on':''}" data-tab="${t}">${ic}<span>${l}</span></button>`).join('');
+ if(st.t==='list'){drawSongs();const fi=$('find');if(fi)fi.oninput=e=>{FIND=e.target.value;drawSongs()}}
+ if(st.t==='song')bindSong(st.id);
+ if(st.t==='search'){drawRes();$('sf').onsubmit=e=>{e.preventDefault();SQ=$('sq').value;$('sq').blur();doSearch()};const tg=$('tg');if(tg)tg.onchange=e=>{LAST_T=e.target.value;drawRes()}}
+ if(st.t==='rev'){drawRevs();$('rq').oninput=e=>{RQ=e.target.value;drawRevs()}}
+ syncPlayer();syncTrap();
+}
+
+/* ---------- actions ---------- */
+function newFolder(parent){ask('새 폴더','',n=>{snap();S.folders.push({id:uid(),name:n,parent});done()},'폴더 이름')}
+function newList(folder,stay){ask('새 플레이리스트','',n=>{snap();const L={id:uid(),name:n,folder,songs:[]};S.lists.push(L);LAST_T=L.id;done();if(!stay)go({t:'list',id:L.id})},'플레이리스트 이름')}
+function backup(){
+ sheet(`<h4>백업 / 가져오기</h4><p class="note">아래 글자를 복사해 두면 백업이에요. 다른 백업을 붙여넣고 가져오기를 누르면 지금 내용이 그걸로 바뀌어요.</p><textarea class="in io" id="io">${esc(JSON.stringify({folders:S.folders,lists:S.lists}))}</textarea><div class="sha"><button class="pill" id="cp">복사</button><button class="pill p" id="im">가져오기</button></div>`,
+ ()=>{$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('io').value);toast('복사했어요')}catch(e){$('io').select();toast('직접 선택해서 복사하세요')}};
+  $('im').onclick=()=>{try{const x=JSON.parse($('io').value);if(!x||!Array.isArray(x.lists))throw 0;snap();S=JSON.parse(JSON.stringify({folders:Array.isArray(x.folders)?x.folders:[],lists:x.lists}));S.folders.forEach(f=>{if(typeof f.parent!=='string')f.parent=''});S.lists.forEach(l=>{if(typeof l.folder!=='string')l.folder='';if(!Array.isArray(l.songs))l.songs=[]});closeSheet();stack=[{t:'home',f:''}];done('가져왔어요',true)}catch(e){toast('형식이 올바르지 않아요')}}});
+}
+
+document.addEventListener('click',e=>{
+ if(e.target.closest('#sh')||e.target.closest('#mp'))return;
+ const t=e.target.closest('[data-a],[data-tab],[data-folder],[data-list],[data-song],[data-play],[data-pv],[data-fl],[data-v],[data-add]');if(!t)return;
+ const d=t.dataset,st=topS();
+ if(d.tab!==undefined){setTab(d.tab);return}
+ if(d.folder!==undefined){if(st.t==='home'&&d.folder===st.f)return;
+   if(t.closest('.crumb')){const i=stack.findIndex(x=>x.t==='home'&&x.f===d.folder);if(i>=0){stack.length=i+1;draw();return}}
+   go({t:'home',f:d.folder});return}
+ if(d.list!==undefined){FILT='';FIND='';go({t:'list',id:d.list});return}
+ if(d.song!==undefined){go({t:'song',id:d.song});return}
+ if(d.play!==undefined){const f=findSong(d.play);if(!f)return;const L=S.lists.find(x=>x.id===st.id)||f.L;toggle(f.s,listView(L));return}
+ if(d.pv!==undefined){const s=FOUND[+d.pv];if(s)toggle(s,FOUND);return}
+ if(d.fl!==undefined){FILT=d.fl;draw();return}
+ if(d.v!==undefined){VIEW=d.v;try{localStorage.setItem('eumak-view',VIEW)}catch(er){}draw();return}
+ if(d.add!==undefined){if(t.classList.contains('ok'))return;const s=FOUND[+d.add],L=S.lists.find(l=>l.id===LAST_T);if(!s||!L)return;snap();
+   L.songs.push(Object.assign({id:uid(),like:false,added:Date.now()},s));save();drawRes();toast(`‘${L.name}’에 담았어요`,true);return}
+ const a=d.a;
+ if(a==='back')back();
+ else if(a==='appmenu')menu('',[{label:'백업 / 가져오기',ic:I.save,fn:backup}]);
+ else if(a==='new'){const f=st.t==='home'?st.f:'';
+   sheet(`<h4>새로 만들기</h4><div class="big2"><button style="background:${PAL[1]}" id="nf">${I.folder}폴더</button><button style="background:${PAL[0]}" id="nl">${I.list}플레이리스트</button></div>`,
+    ()=>{$('nf').onclick=()=>{closeSheet();newFolder(f)};$('nl').onclick=()=>{closeSheet();newList(f)}})}
+ else if(a==='newlist')newList('',true);
+ else if(a==='playall'){const L=S.lists.find(x=>x.id===st.id);if(L)playQ(listView(L),0)}
+ else if(a==='addsong'){LAST_T=st.id;go({t:'search',list:st.id})}
+ else if(a==='fmenu'){const F=folderBy(st.f);if(!F)return;
+   menu(F.name,[
+    {label:'이름 바꾸기',ic:I.edit,fn:()=>ask('폴더 이름',F.name,n=>{snap();F.name=n;done()})},
+    {label:'다른 폴더로 옮기기',ic:I.move,fn:()=>pickFolder('어디로 옮길까요?',descOf(F.id),F.parent,p=>{snap();F.parent=p;stack=[{t:'home',f:''}].concat(pathOf(F.id).map(x=>({t:'home',f:x.id})));done('옮겼어요',true)})},
+    {label:'폴더 삭제 (안의 내용은 위로 꺼내기)',ic:I.trash,d:1,fn:()=>{snap();S.folders.forEach(x=>{if(x.parent===F.id)x.parent=F.parent});S.lists.forEach(l=>{if(l.folder===F.id)l.folder=F.parent});S.folders=S.folders.filter(x=>x!==F);stack.pop();if(!stack.length)stack=[{t:'home',f:''}];done(`‘${F.name}’ 폴더를 지웠어요`,true)}}])}
+ else if(a==='lmenu'){const L=S.lists.find(x=>x.id===st.id);if(!L)return;
+   menu(L.name,[
+    {label:'이름 바꾸기',ic:I.edit,fn:()=>ask('플레이리스트 이름',L.name,n=>{snap();L.name=n;done()})},
+    {label:'다른 폴더로 옮기기',ic:I.move,fn:()=>pickFolder('어디로 옮길까요?',null,L.folder,p=>{snap();L.folder=p;done('옮겼어요',true)})},
+    {label:'플레이리스트 삭제',ic:I.trash,d:1,fn:()=>{snap();S.lists=S.lists.filter(x=>x!==L);stack.pop();done(`‘${L.name}’을 지웠어요`,true)}}])}
+ else if(a==='smenu'||a==='smove'){const f=findSong(st.id);if(!f)return;const {L,s}=f;
+   const mv=()=>pickList('어느 플레이리스트로 옮길까요?',L.id,T=>{if(T===L)return;snap();L.songs=L.songs.filter(x=>x!==s);T.songs.push(s);done(`‘${T.name}’로 옮겼어요`,true)});
+   if(a==='smove'){mv();return}
+   menu(s.title,[
+    {label:'다른 플레이리스트로 옮기기',ic:I.move,fn:mv},
+    {label:'플레이리스트 맨 위로',ic:I.up,fn:()=>{snap();L.songs=[s].concat(L.songs.filter(x=>x!==s));done('맨 위로 올렸어요')}},
+    {label:'이 곡 삭제',ic:I.trash,d:1,fn:()=>{snap();L.songs=L.songs.filter(x=>x!==s);stack.pop();done(`‘${s.title}’을 지웠어요`,true)}}])}
+});
+
+draw();
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
