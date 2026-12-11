@@ -1,12 +1,20 @@
+async function itunes(term, country) {
+  const u = 'https://itunes.apple.com/search?media=music&entity=song&limit=30&country=' + country + '&term=' + encodeURIComponent(term);
+  const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (dokseo-pli)', 'Accept': 'application/json' } });
+  if (!r.ok) throw new Error('itunes ' + r.status);
+  const text = await r.text();
+  const d = JSON.parse(text);
+  return d.results || [];
+}
 module.exports = async function handler(req, res) {
   try {
     const url = new URL(req.url, 'http://x');
     const q = (url.searchParams.get('q') || '').trim().slice(0, 100);
     if (!q) return res.status(400).json({ error: 'no query' });
-    const r = await fetch('https://itunes.apple.com/search?media=music&entity=song&country=KR&lang=ko_kr&limit=30&term=' + encodeURIComponent(q));
-    if (!r.ok) return res.status(502).json({ error: 'itunes ' + r.status });
-    const d = await r.json();
-    const songs = (d.results || []).map(function (x) {
+    let from = 'KR';
+    let results = await itunes(q, 'KR');
+    if (!results.length) { from = 'US'; results = await itunes(q, 'US'); }
+    const songs = results.filter(function (x) { return x.trackName; }).map(function (x) {
       return {
         tid: String(x.trackId || ''),
         title: x.trackName || '',
@@ -20,8 +28,8 @@ module.exports = async function handler(req, res) {
         ms: x.trackTimeMillis || 0
       };
     });
-    res.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate');
-    res.status(200).json({ songs: songs });
+    res.setHeader('Cache-Control', 's-maxage=3600');
+    res.status(200).json({ store: from, count: songs.length, songs: songs });
   } catch (e) {
     res.status(500).json({ error: 'fail', detail: String((e && e.message) || e) });
   }
