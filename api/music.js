@@ -1,35 +1,33 @@
-async function itunes(term, country) {
-  const u = 'https://itunes.apple.com/search?media=music&entity=song&limit=30&country=' + country + '&term=' + encodeURIComponent(term);
-  const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (dokseo-pli)', 'Accept': 'application/json' } });
-  if (!r.ok) throw new Error('itunes ' + r.status);
-  const text = await r.text();
-  const d = JSON.parse(text);
-  return d.results || [];
-}
+const dec = s => String(s || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 module.exports = async function handler(req, res) {
   try {
     const url = new URL(req.url, 'http://x');
     const q = (url.searchParams.get('q') || '').trim().slice(0, 100);
     if (!q) return res.status(400).json({ error: 'no query' });
-    let from = 'KR';
-    let results = await itunes(q, 'KR');
-    if (!results.length) { from = 'US'; results = await itunes(q, 'US'); }
-    const songs = results.filter(function (x) { return x.trackName; }).map(function (x) {
+    const key = process.env.YOUTUBE_KEY;
+    if (!key) return res.status(500).json({ error: 'nokey', detail: 'YOUTUBE_KEY 환경변수가 없어요' });
+    const api = 'https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=25&regionCode=KR&relevanceLanguage=ko'
+      + '&q=' + encodeURIComponent(q) + '&key=' + encodeURIComponent(key.trim());
+    const r = await fetch(api);
+    const d = await r.json();
+    if (!r.ok) {
+      const reason = (d && d.error && d.error.errors && d.error.errors[0] && d.error.errors[0].reason) || ('youtube ' + r.status);
+      return res.status(502).json({ error: reason, detail: (d && d.error && d.error.message) || '' });
+    }
+    const songs = (d.items || []).filter(function (x) { return x.id && x.id.videoId; }).map(function (x) {
+      const sn = x.snippet || {}, th = sn.thumbnails || {};
+      const t = th.high || th.medium || th.default || {};
       return {
-        tid: String(x.trackId || ''),
-        title: x.trackName || '',
-        artist: x.artistName || '',
-        album: x.collectionName || '',
-        year: (x.releaseDate || '').slice(0, 4),
-        genre: x.primaryGenreName || '',
-        art: (x.artworkUrl100 || '').replace('100x100bb', '600x600bb').replace(/^http:\/\//, 'https://'),
-        preview: (x.previewUrl || '').replace(/^http:\/\//, 'https://'),
-        url: x.trackViewUrl || '',
-        ms: x.trackTimeMillis || 0
+        vid: x.id.videoId,
+        title: dec(sn.title),
+        artist: dec(sn.channelTitle).replace(/\s*-\s*Topic$/i, '').replace(/VEVO$/i, '').trim(),
+        year: (sn.publishedAt || '').slice(0, 4),
+        art: (t.url || '').replace(/^http:\/\//, 'https://'),
+        url: 'https://www.youtube.com/watch?v=' + x.id.videoId
       };
     });
-    res.setHeader('Cache-Control', 's-maxage=3600');
-    res.status(200).json({ store: from, count: songs.length, songs: songs });
+    res.setHeader('Cache-Control', 's-maxage=21600, stale-while-revalidate');
+    res.status(200).json({ songs: songs });
   } catch (e) {
     res.status(500).json({ error: 'fail', detail: String((e && e.message) || e) });
   }
